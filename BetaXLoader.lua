@@ -9,7 +9,7 @@ local HttpService       = game:GetService("HttpService")
 
 local LocalPlayer = Players.LocalPlayer
 
-local BASE_URL = "https://raw.githubusercontent.com/SEU_USER/BetaX/main/dist/"
+local BASE_URL = "https://raw.githubusercontent.com/qualquerumapessoa913-ops/BetaX/main/dist/"
 
 -- ============================================================
 -- UI LOADER

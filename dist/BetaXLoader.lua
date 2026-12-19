@@ -9,7 +9,7 @@ local HttpService       = game:GetService("HttpService")
 
 local LocalPlayer = Players.LocalPlayer
 
-local BASE_URL = "https://raw.githubusercontent.com/SEU_USER/BetaX/main/dist/"
+local BASE_URL = "https://raw.githubusercontent.com/qualquerumapessoa913-ops/BetaX/main/dist/"
 
 -- ============================================================
 -- UI LOADER
@@ -47,15 +47,29 @@ local State = {
 
 function State:register(id, opts)
     opts = opts or {}
-    self.features[id] = {
-        id       = id,
-        enabled  = opts.default or false,
-        value    = opts.value,
-        onToggle = opts.onToggle,
-        onValue  = opts.onValue,
-        kind     = opts.kind or "toggle",
-        label    = opts.label or id,
-    }
+    self.features = self.features or {}
+    self.keybinds = self.keybinds or {}
+    self.labels = self.labels or {}
+
+    if not self.features[id] then
+        self.features[id] = {
+            id       = id,
+            enabled  = opts.default or false,
+            value    = opts.value,
+            onToggle = opts.onToggle,
+            onValue  = opts.onValue,
+            kind     = opts.kind or "toggle",
+            label    = opts.label or id,
+        }
+    else
+        if opts.onToggle ~= nil then self.features[id].onToggle = opts.onToggle end
+        if opts.onValue ~= nil then self.features[id].onValue = opts.onValue end
+        if opts.value ~= nil and self.features[id].value == nil then
+            self.features[id].value = opts.value
+        end
+        if opts.label ~= nil then self.features[id].label = opts.label end
+    end
+
     if opts.keybind then
         self.keybinds[id] = opts.keybind
     end
@@ -66,15 +80,18 @@ function State:register(id, opts)
 end
 
 function State:get(id)
+    self.features = self.features or {}
     return self.features[id]
 end
 
 function State:isEnabled(id)
+    self.features = self.features or {}
     local f = self.features[id]
     return f and f.enabled or false
 end
 
 function State:setEnabled(id, v, silent)
+    self.features = self.features or {}
     local f = self.features[id]
     if not f or f.enabled == v then return end
     f.enabled = v
@@ -84,17 +101,20 @@ function State:setEnabled(id, v, silent)
 end
 
 function State:toggle(id, silent)
+    self.features = self.features or {}
     local f = self.features[id]
     if not f then return end
     self:setEnabled(id, not f.enabled, silent)
 end
 
 function State:getValue(id)
+    self.features = self.features or {}
     local f = self.features[id]
     return f and f.value
 end
 
 function State:setValue(id, v, silent)
+    self.features = self.features or {}
     local f = self.features[id]
     if not f then return end
     f.value = v
@@ -104,6 +124,7 @@ function State:setValue(id, v, silent)
 end
 
 function State:trigger(id)
+    self.features = self.features or {}
     local f = self.features[id]
     if not f then return end
     if f.onToggle then pcall(f.onToggle) end
@@ -150,17 +171,60 @@ function Entity.getHRP(player)
     return c and c:FindFirstChild("HumanoidRootPart")
 end
 
+function Entity.hasLineOfSight(fromPos, targetPart)
+    if not targetPart or not targetPart.Parent then return false end
+    if not targetPart:IsA("BasePart") then return false end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.IgnoreWater = true
+    local exclusions = {}
+    if LocalPlayer.Character then
+        table.insert(exclusions, LocalPlayer.Character)
+    end
+    table.insert(exclusions, targetPart.Parent)
+    params.FilterDescendantsInstances = exclusions
+    local direction = targetPart.Position - fromPos
+    local distance = direction.Magnitude
+    if distance < 0.1 then return true end
+    local unitDir = direction.Unit
+    local origin = fromPos + unitDir * 2
+    local rayLength = distance - 2
+    if rayLength <= 0 then return true end
+    return workspace:Raycast(origin, unitDir * rayLength, params) == nil
+end
+
 -- ============================================================
 -- CONFIG
 -- ============================================================
 
 local Config = {}
 
-local function configFile(gameName)
+local BASE_FOLDER = "BetaX_Configs"
+local AUTOLOAD_FILE = "BetaX_Arsenal_Autoload.txt"
+
+local function ensureFolder()
+    if makefolder then
+        if not isfolder(BASE_FOLDER) then
+            pcall(function() makefolder(BASE_FOLDER) end)
+        end
+    end
+end
+
+local function configFolder(gameName)
+    return BASE_FOLDER .. "/" .. (gameName or "global")
+end
+
+local function configFile(gameName, name)
+    if name and name ~= "" then
+        return configFolder(gameName) .. "/" .. name .. ".json"
+    end
     return "BetaX_" .. (gameName or "global") .. ".json"
 end
 
 function Config.save(state, gameName)
+    state.features = state.features or {}
+    state.keybinds = state.keybinds or {}
+
     local data = { features = {}, keybinds = state.keybinds }
     for id, f in pairs(state.features) do
         data.features[id] = { enabled = f.enabled, value = f.value }
@@ -180,6 +244,9 @@ function Config.load(state, gameName)
     end)
     if not ok2 or not data then return false, "Corrupted config file" end
 
+    state.features = state.features or {}
+    state.keybinds = state.keybinds or {}
+
     if data.keybinds then
         for id, key in pairs(data.keybinds) do
             state.keybinds[id] = key
@@ -197,6 +264,104 @@ function Config.load(state, gameName)
     return true
 end
 
+function Config.saveNamed(state, gameName, name)
+    ensureFolder()
+    local folder = configFolder(gameName)
+    if isfolder and not isfolder(folder) then
+        pcall(function() makefolder(folder) end)
+    end
+
+    state.features = state.features or {}
+    state.keybinds = state.keybinds or {}
+
+    local data = { features = {}, keybinds = state.keybinds }
+    for id, f in pairs(state.features) do
+        data.features[id] = { enabled = f.enabled, value = f.value }
+    end
+    local ok = pcall(function()
+        writefile(configFile(gameName, name), HttpService:JSONEncode(data))
+    end)
+    return ok
+end
+
+function Config.loadNamed(state, gameName, name)
+    local ok, raw = pcall(readfile, configFile(gameName, name))
+    if not ok or not raw then return false, "Config not found" end
+
+    local ok2, data = pcall(function()
+        return HttpService:JSONDecode(raw)
+    end)
+    if not ok2 or not data then return false, "Corrupted config" end
+
+    state.features = state.features or {}
+    state.keybinds = state.keybinds or {}
+
+    if data.keybinds then
+        for id, key in pairs(data.keybinds) do
+            state.keybinds[id] = key
+        end
+    end
+    if data.features then
+        for id, saved in pairs(data.features) do
+            local f = state.features[id]
+            if f then
+                f.enabled = saved.enabled
+                f.value   = saved.value
+            end
+        end
+    end
+    return true
+end
+
+function Config.deleteNamed(gameName, name)
+    local path = configFile(gameName, name)
+    if isfile and isfile(path) then
+        pcall(function() delfile(path) end)
+        return true
+    end
+    return false
+end
+
+function Config.listNamed(gameName)
+    local list = {}
+    local folder = configFolder(gameName)
+    if listfiles and isfolder and isfolder(folder) then
+        for _, file in ipairs(listfiles(folder)) do
+            if file:sub(-5) == ".json" then
+                local name = file:match("([^/\\]+)%.json$")
+                if name then table.insert(list, name) end
+            end
+        end
+    end
+    return list
+end
+
+function Config.setAutoload(name)
+    ensureFolder()
+    local ok = pcall(function()
+        writefile(AUTOLOAD_FILE, name)
+    end)
+    return ok
+end
+
+function Config.clearAutoload()
+    pcall(function()
+        if isfile and isfile(AUTOLOAD_FILE) then
+            delfile(AUTOLOAD_FILE)
+        end
+    end)
+end
+
+function Config.getAutoload()
+    local ok, content = pcall(function()
+        return readfile(AUTOLOAD_FILE)
+    end)
+    if ok and content and content ~= "" then
+        return content
+    end
+    return nil
+end
+
 -- ============================================================
 -- KEYBINDS
 -- ============================================================
@@ -207,6 +372,9 @@ function Keybind.bind(state, ui, notifyFn)
     UserInputService.InputBegan:Connect(function(input, gp)
         if gp or state.unloaded then return end
         if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+
+        state.keybinds = state.keybinds or {}
+        state.features = state.features or {}
 
         if Keybind.recordingFor then
             local featId = Keybind.recordingFor
@@ -261,7 +429,7 @@ function Keybind.bind(state, ui, notifyFn)
                 if f then
                     if f.kind == "action" then
                         state:trigger(featId)
-                    else
+                    elseif f.kind == "toggle" then
                         state:toggle(featId)
                         local h = ui.handles[featId]
                         if h and h.sync then h.sync() end
@@ -366,7 +534,7 @@ end
 ui:setSubtitle("Loading " .. gameName .. "...")
 BetaX.GameName = gameName
 
-spawn(function()
+task.spawn(function()
     local gameInit, err = loadGameModule(gameName)
     if not gameInit then
         ui:setSubtitle("Game Not Supported")
