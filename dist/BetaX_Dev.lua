@@ -1,4 +1,4 @@
--- BetaX DEV BUNDLE - 2026-12-19T23:08:36.793Z
+-- BetaX DEV BUNDLE - 2026-12-19T23:17:08.209Z
 
 -- === BetaXUI ===
 getgenv().BetaX_Embedded_UI = (function()

@@ -16,20 +16,14 @@ fs.writeFileSync(path.join(DIST_DIR, "BetaXLoader.lua"), loaderCode);
 fs.writeFileSync(path.join(DIST_GAMES_DIR, "arsenal.lua"), arsenalCode);
 
 const devBundle = [
-  `-- BetaX DEV BUNDLE - ${new Date().toISOString()}`,
-  ``,
-  `-- === BetaXUI ===`,
+  `-- BetaX DEV BUNDLE`,
   `getgenv().BetaX_Embedded_UI = (function()`,
   uiCode,
   `end)()`,
-  ``,
-  `-- === Arsenal ===`,
   `getgenv().BetaX_Embedded_GAME_NAME = "arsenal"`,
   `getgenv().BetaX_Embedded_GAME_SOURCE = [==========[`,
   arsenalCode,
   `]==========]`,
-  ``,
-  `-- === BetaXLoader ===`,
   loaderCode,
 ].join("\n");
 
