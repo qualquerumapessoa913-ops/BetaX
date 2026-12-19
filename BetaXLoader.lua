@@ -5,7 +5,6 @@
 local Players           = game:GetService("Players")
 local UserInputService  = game:GetService("UserInputService")
 local RunService        = game:GetService("RunService")
-local HttpService       = game:GetService("HttpService")
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -19,11 +18,15 @@ local function loadUI()
     if getgenv().BetaX_Embedded_UI then
         return getgenv().BetaX_Embedded_UI
     end
+    if _G.BetaX_Embedded_UI then
+        return _G.BetaX_Embedded_UI
+    end
+    local url = BASE_URL .. "BetaXUI.lua"
     local ok, src = pcall(function()
-        return game:HttpGet(BASE_URL .. "BetaXUI.lua")
+        return game:HttpGet(url)
     end)
-    if not ok or not src then
-        error("[BetaX] Failed to load BetaXUI.lua: " .. tostring(src))
+    if not ok or not src or src:sub(1, 3) == "404" then
+        error("[BetaX] Failed to load BetaXUI.lua. Put BetaXUI.lua before BetaXLoader.lua or use BetaX_Dev.lua.")
     end
     local fn, err = loadstring(src)
     if not fn then
@@ -61,15 +64,7 @@ function State:register(id, opts)
             kind     = opts.kind or "toggle",
             label    = opts.label or id,
         }
-    else
-        if opts.onToggle ~= nil then self.features[id].onToggle = opts.onToggle end
-        if opts.onValue ~= nil then self.features[id].onValue = opts.onValue end
-        if opts.value ~= nil and self.features[id].value == nil then
-            self.features[id].value = opts.value
-        end
-        if opts.label ~= nil then self.features[id].label = opts.label end
     end
-
     if opts.keybind then
         self.keybinds[id] = opts.keybind
     end
@@ -123,243 +118,22 @@ function State:setValue(id, v, silent)
     end
 end
 
-function State:trigger(id)
-    self.features = self.features or {}
-    local f = self.features[id]
-    if not f then return end
-    if f.onToggle then pcall(f.onToggle) end
-end
-
 -- ============================================================
 -- ENTITY
 -- ============================================================
 
-local Entity = { teamMode = "auto" }
+local Entity = { teamMode = "ffa" }
 
 function Entity.isEnemy(player)
     if player == LocalPlayer then return false end
     if not player.Character then return false end
-
     local hum = player.Character:FindFirstChildOfClass("Humanoid")
     if not hum or hum.Health <= 0 then return false end
-
     if Entity.teamMode == "ffa" then return true end
-
     local myTeam = LocalPlayer.Team
     if myTeam == nil then return true end
     if player.Team == nil then return false end
     return player.Team ~= myTeam
-end
-
-function Entity.getLocalHRP()
-    local c = LocalPlayer.Character
-    return c and c:FindFirstChild("HumanoidRootPart")
-end
-
-function Entity.getLocalHead()
-    local c = LocalPlayer.Character
-    return c and c:FindFirstChild("Head")
-end
-
-function Entity.getHead(player)
-    local c = player.Character
-    return c and c:FindFirstChild("Head")
-end
-
-function Entity.getHRP(player)
-    local c = player.Character
-    return c and c:FindFirstChild("HumanoidRootPart")
-end
-
-function Entity.hasLineOfSight(fromPos, targetPart)
-    if not targetPart or not targetPart.Parent then return false end
-    if not targetPart:IsA("BasePart") then return false end
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.IgnoreWater = true
-    local exclusions = {}
-    if LocalPlayer.Character then
-        table.insert(exclusions, LocalPlayer.Character)
-    end
-    table.insert(exclusions, targetPart.Parent)
-    params.FilterDescendantsInstances = exclusions
-    local direction = targetPart.Position - fromPos
-    local distance = direction.Magnitude
-    if distance < 0.1 then return true end
-    local unitDir = direction.Unit
-    local origin = fromPos + unitDir * 2
-    local rayLength = distance - 2
-    if rayLength <= 0 then return true end
-    return workspace:Raycast(origin, unitDir * rayLength, params) == nil
-end
-
--- ============================================================
--- CONFIG
--- ============================================================
-
-local Config = {}
-
-local BASE_FOLDER = "BetaX_Configs"
-local AUTOLOAD_FILE = "BetaX_Arsenal_Autoload.txt"
-
-local function ensureFolder()
-    if makefolder then
-        if not isfolder(BASE_FOLDER) then
-            pcall(function() makefolder(BASE_FOLDER) end)
-        end
-    end
-end
-
-local function configFolder(gameName)
-    return BASE_FOLDER .. "/" .. (gameName or "global")
-end
-
-local function configFile(gameName, name)
-    if name and name ~= "" then
-        return configFolder(gameName) .. "/" .. name .. ".json"
-    end
-    return "BetaX_" .. (gameName or "global") .. ".json"
-end
-
-function Config.save(state, gameName)
-    state.features = state.features or {}
-    state.keybinds = state.keybinds or {}
-
-    local data = { features = {}, keybinds = state.keybinds }
-    for id, f in pairs(state.features) do
-        data.features[id] = { enabled = f.enabled, value = f.value }
-    end
-    local ok, err = pcall(function()
-        writefile(configFile(gameName), HttpService:JSONEncode(data))
-    end)
-    return ok, err
-end
-
-function Config.load(state, gameName)
-    local ok, raw = pcall(readfile, configFile(gameName))
-    if not ok or not raw then return false, "No saved config" end
-
-    local ok2, data = pcall(function()
-        return HttpService:JSONDecode(raw)
-    end)
-    if not ok2 or not data then return false, "Corrupted config file" end
-
-    state.features = state.features or {}
-    state.keybinds = state.keybinds or {}
-
-    if data.keybinds then
-        for id, key in pairs(data.keybinds) do
-            state.keybinds[id] = key
-        end
-    end
-    if data.features then
-        for id, saved in pairs(data.features) do
-            local f = state.features[id]
-            if f then
-                f.enabled = saved.enabled
-                f.value   = saved.value
-            end
-        end
-    end
-    return true
-end
-
-function Config.saveNamed(state, gameName, name)
-    ensureFolder()
-    local folder = configFolder(gameName)
-    if isfolder and not isfolder(folder) then
-        pcall(function() makefolder(folder) end)
-    end
-
-    state.features = state.features or {}
-    state.keybinds = state.keybinds or {}
-
-    local data = { features = {}, keybinds = state.keybinds }
-    for id, f in pairs(state.features) do
-        data.features[id] = { enabled = f.enabled, value = f.value }
-    end
-    local ok = pcall(function()
-        writefile(configFile(gameName, name), HttpService:JSONEncode(data))
-    end)
-    return ok
-end
-
-function Config.loadNamed(state, gameName, name)
-    local ok, raw = pcall(readfile, configFile(gameName, name))
-    if not ok or not raw then return false, "Config not found" end
-
-    local ok2, data = pcall(function()
-        return HttpService:JSONDecode(raw)
-    end)
-    if not ok2 or not data then return false, "Corrupted config" end
-
-    state.features = state.features or {}
-    state.keybinds = state.keybinds or {}
-
-    if data.keybinds then
-        for id, key in pairs(data.keybinds) do
-            state.keybinds[id] = key
-        end
-    end
-    if data.features then
-        for id, saved in pairs(data.features) do
-            local f = state.features[id]
-            if f then
-                f.enabled = saved.enabled
-                f.value   = saved.value
-            end
-        end
-    end
-    return true
-end
-
-function Config.deleteNamed(gameName, name)
-    local path = configFile(gameName, name)
-    if isfile and isfile(path) then
-        pcall(function() delfile(path) end)
-        return true
-    end
-    return false
-end
-
-function Config.listNamed(gameName)
-    local list = {}
-    local folder = configFolder(gameName)
-    if listfiles and isfolder and isfolder(folder) then
-        for _, file in ipairs(listfiles(folder)) do
-            if file:sub(-5) == ".json" then
-                local name = file:match("([^/\\]+)%.json$")
-                if name then table.insert(list, name) end
-            end
-        end
-    end
-    return list
-end
-
-function Config.setAutoload(name)
-    ensureFolder()
-    local ok = pcall(function()
-        writefile(AUTOLOAD_FILE, name)
-    end)
-    return ok
-end
-
-function Config.clearAutoload()
-    pcall(function()
-        if isfile and isfile(AUTOLOAD_FILE) then
-            delfile(AUTOLOAD_FILE)
-        end
-    end)
-end
-
-function Config.getAutoload()
-    local ok, content = pcall(function()
-        return readfile(AUTOLOAD_FILE)
-    end)
-    if ok and content and content ~= "" then
-        return content
-    end
-    return nil
 end
 
 -- ============================================================
@@ -427,13 +201,9 @@ function Keybind.bind(state, ui, notifyFn)
             if key == keyName then
                 local f = state:get(featId)
                 if f then
-                    if f.kind == "action" then
-                        state:trigger(featId)
-                    elseif f.kind == "toggle" then
-                        state:toggle(featId)
-                        local h = ui.handles[featId]
-                        if h and h.sync then h.sync() end
-                    end
+                    state:toggle(featId)
+                    local h = ui.handles[featId]
+                    if h and h.sync then h.sync() end
                 end
             end
         end
@@ -463,26 +233,23 @@ Keybind.bind(State, ui, notify)
 
 local unloadCallbacks = {}
 
-local function addLoop(service, fn)
-    return service:Connect(function()
-        if State.unloaded then return end
-        pcall(fn)
-    end)
-end
-
 local BetaX = {
     UI       = ui,
     State    = State,
     Notify   = notify,
-    Config   = Config,
     Keybind  = Keybind,
     Entity   = Entity,
-    GameName = nil,
     onTick = function(_, fn)
-        return addLoop(RunService.RenderStepped, fn)
+        return RunService.RenderStepped:Connect(function()
+            if State.unloaded then return end
+            pcall(fn)
+        end)
     end,
     onHeartbeat = function(_, fn)
-        return addLoop(RunService.Heartbeat, fn)
+        return RunService.Heartbeat:Connect(function()
+            if State.unloaded then return end
+            pcall(fn)
+        end)
     end,
     onUnload = function(_, fn)
         table.insert(unloadCallbacks, fn)
@@ -512,8 +279,8 @@ local function loadGameModule(gameName)
     local ok, src = pcall(function()
         return game:HttpGet(url)
     end)
-    if not ok or not src then
-        return nil, "Failed to download " .. url .. " (" .. tostring(src) .. ")"
+    if not ok or not src or src:sub(1, 3) == "404" then
+        return nil, "Game module not loaded. Put games/" .. gameName .. ".lua before Loader or use BetaX_Dev.lua."
     end
 
     local fn, err = loadstring(src)
@@ -525,20 +292,18 @@ end
 
 local gameName = GAMES[game.PlaceId]
 if not gameName then
-    ui:setSubtitle("This game is not supported")
+    ui:setSubtitle("Unsupported game")
     notify("Not Supported", "PlaceId: " .. tostring(game.PlaceId), 5, true)
-    warn("[BetaX] Unsupported PlaceId: " .. tostring(game.PlaceId))
     return
 end
 
 ui:setSubtitle("Loading " .. gameName .. "...")
-BetaX.GameName = gameName
 
 task.spawn(function()
     local gameInit, err = loadGameModule(gameName)
     if not gameInit then
-        ui:setSubtitle("Game Not Supported")
-        notify("Not Supported", tostring(err), 5, true)
+        ui:setSubtitle("Game Not Loaded")
+        notify("Not Loaded", tostring(err), 5, true)
         warn("[BetaX] " .. tostring(err))
         return
     end
@@ -552,7 +317,7 @@ task.spawn(function()
     end
 
     ui:setSubtitle(gameName .. " • BetaX")
-    notify("BetaX Loaded", gameName .. " is ready", 3, false)
+    notify("BetaX Loaded", "Aimbot & Head Expander ready", 3, false)
 end)
 
 -- ============================================================
@@ -571,4 +336,3 @@ end
 _G.__BETAX_UNLOAD = getgenv().BetaX_Unload
 
 print("[BetaX] Loaded. PlaceId: " .. tostring(game.PlaceId))
-print("[BetaX] K = Minimize UI")
