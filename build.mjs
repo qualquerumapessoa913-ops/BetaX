@@ -4,16 +4,12 @@ import path from "path";
 const DIST_DIR = "dist";
 const DIST_GAMES_DIR = path.join(DIST_DIR, "games");
 
-function readCode(file) {
-  return fs.readFileSync(file, "utf8");
-}
-
 fs.mkdirSync(DIST_DIR, { recursive: true });
 fs.mkdirSync(DIST_GAMES_DIR, { recursive: true });
 
-const uiCode      = readCode("BetaXUI.lua");
-const loaderCode  = readCode("BetaXLoader.lua");
-const arsenalCode = readCode("games/arsenal.lua");
+const uiCode      = fs.readFileSync("BetaXUI.lua", "utf8");
+const loaderCode  = fs.readFileSync("BetaXLoader.lua", "utf8");
+const arsenalCode = fs.readFileSync("games/arsenal.lua", "utf8");
 
 fs.writeFileSync(path.join(DIST_DIR, "BetaXUI.lua"), uiCode);
 fs.writeFileSync(path.join(DIST_DIR, "BetaXLoader.lua"), loaderCode);
@@ -37,10 +33,6 @@ const devBundle = [
   loaderCode,
 ].join("\n");
 
-const devPath = path.join(DIST_DIR, "BetaX_Dev.lua");
-fs.writeFileSync(devPath, devBundle);
+fs.writeFileSync(path.join(DIST_DIR, "BetaX_Dev.lua"), devBundle);
 
-console.log(`Built dist/BetaXUI.lua (${uiCode.length} bytes)`);
-console.log(`Built dist/BetaXLoader.lua (${loaderCode.length} bytes)`);
-console.log(`Built dist/games/arsenal.lua (${arsenalCode.length} bytes)`);
 console.log(`Built dist/BetaX_Dev.lua (${devBundle.length} bytes)`);
