@@ -5,7 +5,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
-local BASE_URL = "https://raw.githubusercontent.com/qualquerumapessoa913-ops/BetaX/main/dist/"
+local BASE_URL = "https://raw.githubusercontent.com/qualquerumapessoa913-ops/BetaX/Moon-Angel/dist/"
 
 -- ============================================================
 -- UI LOADER

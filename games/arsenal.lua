@@ -8,7 +8,7 @@ function Arsenal.Init(ctx)
     local UI = ctx.UI
     local gameName = ctx.gameName or "arsenal"
 
-    local GAME_VERSION = "1.2"
+    local GAME_VERSION = "1.0"
     local FULL_VERSION = "BetaX V" .. GAME_VERSION .. " - " .. gameName
     local SHORT_VERSION = "V" .. GAME_VERSION .. " - " .. gameName
 
