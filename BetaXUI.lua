@@ -11,22 +11,51 @@ local LOGO_ASSET_ID = 0
 local LOGO_FILE = "BetaXXMASLogo.png"
 local LOGO_B64 = ""
 
+local function pickFont(bold)
+    local ok, f = pcall(function()
+        if bold then
+            return Enum.Font.BuilderSansBold
+        end
+        return Enum.Font.BuilderSans
+    end)
+    if ok and f then return f end
+    return bold and Enum.Font.GothamBold or Enum.Font.GothamSemibold
+end
+
+local function pickFontExtra()
+    local ok, f = pcall(function()
+        return Enum.Font.BuilderSansExtraBold
+    end)
+    if ok and f then return f end
+    return pickFont(true)
+end
+
 local Theme = {
-    Bg       = Color3.fromRGB(11, 15, 22),
-    Surface  = Color3.fromRGB(19, 26, 36),
-    Surface2 = Color3.fromRGB(30, 41, 54),
-    Border   = Color3.fromRGB(56, 74, 92),
-    Primary  = Color3.fromRGB(235, 55, 65),
-    Success  = Color3.fromRGB(45, 200, 115),
-    Danger   = Color3.fromRGB(255, 70, 70),
-    Warning  = Color3.fromRGB(255, 200, 85),
-    Gold     = Color3.fromRGB(255, 210, 100),
-    Snow     = Color3.fromRGB(240, 248, 255),
-    Info     = Color3.fromRGB(130, 200, 255),
-    Text     = Color3.fromRGB(240, 246, 255),
-    TextDim  = Color3.fromRGB(150, 168, 185),
-    Font     = Enum.Font.GothamMedium,
-    FontBold = Enum.Font.GothamBold,
+    Bg          = Color3.fromRGB(8, 11, 17),
+    BgDeep      = Color3.fromRGB(5, 7, 11),
+    Surface     = Color3.fromRGB(14, 19, 29),
+    Surface2    = Color3.fromRGB(21, 29, 43),
+    Surface3    = Color3.fromRGB(30, 41, 58),
+    Border      = Color3.fromRGB(40, 56, 80),
+    BorderLight = Color3.fromRGB(66, 92, 128),
+    Primary     = Color3.fromRGB(255, 58, 76),
+    Primary2    = Color3.fromRGB(255, 96, 110),
+    Gold        = Color3.fromRGB(255, 208, 102),
+    Gold2       = Color3.fromRGB(255, 172, 52),
+    Emerald     = Color3.fromRGB(46, 230, 166),
+    Emerald2    = Color3.fromRGB(20, 188, 130),
+    Ice         = Color3.fromRGB(108, 229, 255),
+    Ice2        = Color3.fromRGB(66, 170, 255),
+    Danger      = Color3.fromRGB(255, 76, 96),
+    Warning     = Color3.fromRGB(255, 196, 84),
+    Info        = Color3.fromRGB(120, 190, 255),
+    Text        = Color3.fromRGB(244, 248, 255),
+    TextDim     = Color3.fromRGB(152, 168, 190),
+    TextMuted   = Color3.fromRGB(92, 108, 132),
+    Snow        = Color3.fromRGB(242, 250, 255),
+    Font        = pickFont(false),
+    FontBold    = pickFont(true),
+    FontExtra   = pickFontExtra(),
 }
 
 local KEYS = {
@@ -59,7 +88,7 @@ local INDEX = {}
 for i, k in ipairs(KEYS) do INDEX[k] = i end
 
 local LOCALES = {
-    en = "BETAX|Loading...|Combat|Weapon|Movement|Visuals|Settings|Language|Credits|AIM|HITBOX|TRIGGERBOT|MELEE|RECOIL|FIRE RATE|AUTO|SPEED|JUMP|ANTI-AFK|ESP|ESP MODULES|ENVIRONMENT|CREATE CONFIG|SAVED CONFIGS|OPTIMIZATIONS|DANGER ZONE|FOUNDER & DEVELOPER|COMMUNITY|VERSION|LANGUAGES|Silent Headshot|Silent FOV|Aimbot|Aimbot Mode|Aimbot FOV|Wall Check|Head Expander|Head Size|Backstab|Triggerbot|Trigger Delay|No Recoil|Rapid Fire|Fast Reload|Insta Reload|Auto Shoot|Auto Shoot FOV|Speed|Speed Value|Infinite Jump|Anti-AFK|Player ESP|ESP Box|ESP Name|ESP Distance|ESP Health|ESP Tracer|ESP Head Dot|Max Distance|Low Graphics|No Shadows|No Fog|No Particles|Config name + Enter to save...|No configs saved yet.|Load|Refresh List|Disable Autoload|Max FPS Boost|Reset Optimizations|Unload Script|Saved: %s|Loaded: %s|Error|Failed to save|Config not found|Corrupted|Deleted: %s|Autoload set: %s|Autoload disabled|All optimizations ON|Optimizations reset|Script unloaded|Config list updated|Discord link copied!|Sr Red|discord.gg/j3TkJh6uYp|Copy Discord Link|© 2026 Sr Red|Click a language to translate the entire interface.|Language set to %s|Arsenal loaded successfully|Legit|Normal|Key|Unsupported game|Keybind Blocked|Keybind In Use|K is reserved for Minimize|%s is already bound to: %s|FOV Changer|FOV Value",
+    en = "BETAX|Loading...|Combat|Weapon|Movement|Visuals|Settings|Language|Credits|AIM|HITBOX|TRIGGERBOT|MELEE|RECOIL|FIRE RATE|AUTO|SPEED|JUMP|ANTI-AFK|ESP|ESP MODULES|ENVIRONMENT|CREATE CONFIG|SAVED CONFIGS|OPTIMIZATIONS|DANGER ZONE|BetaX Team|COMMUNITY|VERSION|LANGUAGES|Silent Headshot|Silent FOV|Aimbot|Aimbot Mode|Aimbot FOV|Wall Check|Head Expander|Head Size|Backstab|Triggerbot|Trigger Delay|No Recoil|Rapid Fire|Fast Reload|Insta Reload|Auto Shoot|Auto Shoot FOV|Speed|Speed Value|Infinite Jump|Anti-AFK|Player ESP|ESP Box|ESP Name|ESP Distance|ESP Health|ESP Tracer|ESP Head Dot|Max Distance|Low Graphics|No Shadows|No Fog|No Particles|Config name + Enter to save...|No configs saved yet.|Load|Refresh List|Disable Autoload|Max FPS Boost|Reset Optimizations|Unload Script|Saved: %s|Loaded: %s|Error|Failed to save|Config not found|Corrupted|Deleted: %s|Autoload set: %s|Autoload disabled|All optimizations ON|Optimizations reset|Script unloaded|Config list updated|Discord link copied!|Sr Red|discord.gg/j3TkJh6uYp|Copy Discord Link|© 2026 Sr Red|Click a language to translate the entire interface.|Language set to %s|Arsenal loaded successfully|Legit|Normal|Key|Unsupported game|Keybind Blocked|Keybind In Use|K is reserved for Minimize|%s is already bound to: %s|FOV Changer|FOV Value",
     pt = "BETAX|Carregando...|Combat|Arma|Movimento|Visual|Config|Idioma|Créditos|MIRA|HITBOX|TRIGGERBOT|CORPO A CORPO|RECUO|CADÊNCIA|AUTO|VELOCIDADE|PULO|ANTI-AFK|ESP|MÓDULOS ESP|AMBIENTE|CRIAR CONFIG|CONFIGS SALVOS|OTIMIZAÇÕES|ZONA DE PERIGO|FUNDADOR & DEV|COMUNIDADE|VERSÃO|IDIOMAS|Silent Headshot|FOV Silent|Aimbot|Modo Aimbot|FOV Aimbot|Wall Check|Head Expander|Tamanho Cabeça|Backstab|Triggerbot|Delay Trigger|Sem Recuo|Rapid Fire|Reload Rápido|Insta Reload|Auto Shoot|FOV Auto Shoot|Velocidade|Valor Velocidade|Pulo Infinito|Anti-AFK|ESP Jogador|ESP Caixa|ESP Nome|ESP Distância|ESP Vida|ESP Tracer|ESP Ponto Cabeça|Distância Máx|Gráficos Baixos|Sem Sombras|Sem Névoa|Sem Partículas|Nome do config + Enter para salvar...|Nenhum config salvo ainda.|Carregar|Atualizar Lista|Desativar Autoload|Boost FPS Máx|Resetar Otimizações|Descarregar Script|Salvo: %s|Carregado: %s|Erro|Falha ao salvar|Config não encontrado|Corrompido|Deletado: %s|Autoload definido: %s|Autoload desativado|Todas otimizações ON|Otimizações resetadas|Script descarregado|Lista de configs atualizada|Link do Discord copiado!|Sr Red|discord.gg/j3TkJh6uYp|Copiar Link Discord|© 2026 Sr Red|Clique em um idioma para traduzir toda a interface.|Idioma definido para %s|Arsenal carregado com sucesso|Legit|Normal|Tecla|Jogo não suportado|Keybind Bloqueada|Keybind Em Uso|K reservada para Minimizar|%s já está em: %s|Alterar FOV|Valor do FOV",
     es = "BETAX|Cargando...|Combate|Arma|Movimiento|Visuales|Ajustes|Idioma|Créditos|APUNTADO|HITBOX|TRIGGERBOT|CUERPO A CUERPO|RETROCESO|CADENCIA|AUTO|VELOCIDAD|SALTO|ANTI-AFK|ESP|MÓDULOS ESP|ENTORNO|CREAR CONFIG|CONFIGS GUARDADOS|OPTIMIZACIONES|ZONA DE PELIGRO|FUNDADOR & DEV|COMUNIDAD|VERSIÓN|IDIOMAS|Silent Headshot|FOV Silent|Aimbot|Modo Aimbot|FOV Aimbot|Wall Check|Head Expander|Tamaño Cabeza|Backstab|Triggerbot|Retardo Trigger|Sin Retroceso|Rapid Fire|Recarga Rápida|Insta Recarga|Auto Shoot|FOV Auto Shoot|Velocidad|Valor Velocidad|Salto Infinito|Anti-AFK|ESP Jugador|ESP Caja|ESP Nombre|ESP Distancia|ESP Vida|ESP Tracer|ESP Punto Cabeza|Distancia Máx|Gráficos Bajos|Sin Sombras|Sin Niebla|Sin Partículas|Nombre config + Enter para guardar...|Aún no hay configs guardados.|Cargar|Actualizar Lista|Desactivar Autoload|Boost FPS Máx|Restablecer Optimizaciones|Descargar Script|Guardado: %s|Cargado: %s|Error|Error al guardar|Config no encontrado|Corrupto|Eliminado: %s|Autoload establecido: %s|Autoload desactivado|Todas optimizaciones ON|Optimizaciones restablecidas|Script descargado|Lista de configs actualizada|¡Enlace de Discord copiado!|Sr Red|discord.gg/j3TkJh6uYp|Copiar Enlace Discord|© 2026 Sr Red|Haz clic en un idioma para traducir toda la interfaz.|Idioma establecido a %s|Arsenal cargado correctamente|Legit|Normal|Tecla|Juego no soportado|Keybind Bloqueada|Keybind En Uso|K reservada para Minimizar|%s ya está en: %s|Cambiar FOV|Valor FOV",
     fr = "BETAX|Chargement...|Combat|Arme|Mouvement|Visuels|Paramètres|Langue|Crédits|VISÉE|HITBOX|TRIGGERBOT|MÊLÉE|RECUL|CADENCE|AUTO|VITESSE|SAUT|ANTI-AFK|ESP|MODULES ESP|ENVIRONNEMENT|CRÉER CONFIG|CONFIGS SAUVEGARDÉES|OPTIMISATIONS|ZONE DANGER|FONDATEUR & DEV|COMMUNAUTÉ|VERSION|LANGUES|Silent Headshot|FOV Silent|Aimbot|Mode Aimbot|FOV Aimbot|Wall Check|Head Expander|Taille Tête|Backstab|Triggerbot|Délai Trigger|Sans Recul|Rapid Fire|Rechargement Rapide|Insta Rechargement|Auto Shoot|FOV Auto Shoot|Vitesse|Valeur Vitesse|Saut Infini|Anti-AFK|ESP Joueur|ESP Boîte|ESP Nom|ESP Distance|ESP Vie|ESP Tracer|ESP Point Tête|Distance Max|Graphismes Bas|Sans Ombres|Sans Brouillard|Sans Particules|Nom config + Entrée pour sauvegarder...|Aucun config sauvegardé.|Charger|Actualiser Liste|Désactiver Autoload|Boost FPS Max|Réinitialiser Optimisations|Décharger Script|Sauvegardé: %s|Chargé: %s|Erreur|Échec de sauvegarde|Config introuvable|Corrompu|Supprimé: %s|Autoload défini: %s|Autoload désactivé|Toutes optimisations ON|Optimisations réinitialisées|Script déchargé|Liste des configs mise à jour|Lien Discord copié!|Sr Red|discord.gg/j3TkJh6uYp|Copier Lien Discord|© 2026 Sr Red|Cliquez sur une langue pour traduire toute l'interface.|Langue définie sur %s|Arsenal chargé avec succès|Legit|Normal|Touche|Jeu non supporté|Keybind Bloquée|Keybind Utilisée|K réservée pour Minimiser|%s est déjà sur: %s|Changeur FOV|Valeur FOV",
@@ -122,10 +151,62 @@ local UI = {
 }
 local activeNotifs = {}
 
+local GLOW_ASSET = "rbxassetid://1316045217"
+
 local function corner(parent, radius)
     local c = Instance.new("UICorner", parent)
     c.CornerRadius = UDim.new(0, radius)
     return c
+end
+
+local function addStroke(parent, color, thickness, transparency, gradColors, gradRot)
+    local s = Instance.new("UIStroke")
+    s.Color = color or Theme.Border
+    s.Thickness = thickness or 1
+    s.Transparency = transparency or 0
+    s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    if gradColors then
+        local g = Instance.new("UIGradient")
+        g.Color = ColorSequence.new(gradColors[1], gradColors[2])
+        g.Rotation = gradRot or 0
+        g.Parent = s
+    end
+    s.Parent = parent
+    return s
+end
+
+local function addGradient(parent, c1, c2, rotation)
+    local g = Instance.new("UIGradient")
+    g.Color = ColorSequence.new(c1, c2)
+    g.Rotation = rotation or 0
+    g.Parent = parent
+    return g
+end
+
+local function addGlow(parent, color, transparency, size, position, zIndex)
+    local g = Instance.new("ImageLabel")
+    g.Name = "Glow"
+    g.BackgroundTransparency = 1
+    g.Image = GLOW_ASSET
+    g.ImageColor3 = color or Theme.Primary
+    g.ImageTransparency = transparency or 0.72
+    g.Size = size or UDim2.new(1, 28, 1, 28)
+    g.Position = position or UDim2.new(0, -14, 0, -14)
+    g.ZIndex = zIndex or 1
+    g.Parent = parent
+    return g
+end
+
+local function addTopHighlight(parent, radius)
+    local hl = Instance.new("Frame")
+    hl.Size = UDim2.new(1, -4, 0, 1)
+    hl.Position = UDim2.new(0, 2, 0, 1)
+    hl.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    hl.BackgroundTransparency = 0.9
+    hl.BorderSizePixel = 0
+    hl.ZIndex = parent.ZIndex + 1
+    hl.Parent = parent
+    return hl
 end
 
 local B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -164,26 +245,106 @@ local function base64Decode(str)
 end
 
 local function resolvePID()
+    local function extractNumber(v)
+        if type(v) == "number" then return tostring(math.floor(v)) end
+        if type(v) == "string" then
+            local n = v:match("%d+")
+            if n then return n end
+        end
+        return nil
+    end
+
     local envs = {}
+    local function addEnv(e)
+        if type(e) == "table" then
+            for _, existing in ipairs(envs) do
+                if existing == e then return end
+            end
+            table.insert(envs, e)
+        end
+    end
+
     if type(getgenv) == "function" then
         local ok, e = pcall(getgenv)
-        if ok and type(e) == "table" then table.insert(envs, e) end
+        if ok then addEnv(e) end
     end
     if type(getfenv) == "function" then
-        local ok, e = pcall(getfenv)
-        if ok and type(e) == "table" then table.insert(envs, e) end
+        local ok0, e0 = pcall(getfenv, 0)
+        if ok0 then addEnv(e0) end
+        local ok1, e1 = pcall(getfenv, 1)
+        if ok1 then addEnv(e1) end
     end
-    table.insert(envs, _G)
-    for _, e in ipairs(envs) do
-        for _, name in ipairs({ "getpid", "getprocessid", "get_process_id" }) do
-            local fn = e[name]
-            if type(fn) == "function" then
-                local ok, pid = pcall(fn)
-                if ok and pid ~= nil then return tostring(pid) end
+    addEnv(_G)
+    if type(shared) == "table" then addEnv(shared) end
+
+    local directNames = {
+        "getpid", "getprocessid", "get_process_id", "get_pid",
+        "getpidnumber", "get_pid_number", "GetPID", "PID", "MIST_PID", "EXECUTOR_PID",
+    }
+
+    for _, env in ipairs(envs) do
+        for _, name in ipairs(directNames) do
+            local val = env[name]
+            if type(val) == "function" then
+                local ok, res = pcall(val)
+                if ok then
+                    local n = extractNumber(res)
+                    if n then return n end
+                end
+            elseif val ~= nil then
+                local n = extractNumber(val)
+                if n then return n end
+            end
+        end
+        local nestedNames = {
+            "mist", "Mist", "utility", "Utility", "utils", "Utils",
+            "debug", "env", "executor", "syn", "fluxus", "delta", "cheat", "process", "file"
+        }
+        for _, tblName in ipairs(nestedNames) do
+            local tbl = env[tblName]
+            if type(tbl) == "table" then
+                for _, name in ipairs({ "getpid", "get_pid", "get_process_id", "pid", "PID" }) do
+                    local val = tbl[name]
+                    if type(val) == "function" then
+                        local ok, res = pcall(val)
+                        if ok then
+                            local n = extractNumber(res)
+                            if n then return n end
+                        end
+                    elseif val ~= nil then
+                        local n = extractNumber(val)
+                        if n then return n end
+                    end
+                end
             end
         end
     end
-    return "N/A"
+
+    if type(io) == "table" and type(io.popen) == "function" then
+        local cmds = {
+            'tasklist /FI "IMAGENAME eq RobloxPlayerBeta.exe" /FO CSV /NH',
+            'wmic process where "name=\'RobloxPlayerBeta.exe\'" get ProcessId /value',
+            'powershell -NoProfile -Command "(Get-Process RobloxPlayerBeta -ErrorAction SilentlyContinue).Id"',
+            'pidof RobloxPlayerBeta',
+            'pgrep -f RobloxPlayerBeta',
+        }
+        for _, cmd in ipairs(cmds) do
+            local ok, handle = pcall(io.popen, cmd)
+            if ok and handle then
+                local readOk, out = pcall(function() return handle:read("*a") end)
+                pcall(function() handle:close() end)
+                if readOk and type(out) == "string" then
+                    local pid = out:match('"RobloxPlayerBeta%.exe","(%d+)"')
+                        or out:match("ProcessId=(%d+)")
+                        or out:match("^%s*(%d+)%s*$")
+                        or out:match("(%d+)")
+                    if pid then return pid end
+                end
+            end
+        end
+    end
+
+    return nil
 end
 
 local function resolveLogo()
@@ -284,59 +445,117 @@ local function pushNotify(gui, title, content, duration, typeStr)
     if not gui then return end
     duration = duration or 4
     local idx = #activeNotifs
+
+    local color = Theme.Warning
+    if typeStr == "error" then color = Theme.Danger
+    elseif typeStr == "success" then color = Theme.Emerald
+    elseif typeStr == "info" then color = Theme.Ice end
+
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(0, 280, 0, 66)
-    frame.Position = UDim2.new(1, 20, 0, 80 + idx * 76)
+    frame.Size = UDim2.new(0, 310, 0, 74)
+    frame.Position = UDim2.new(1, 40, 0, 86 + idx * 84)
     frame.BackgroundColor3 = Theme.Surface
     frame.BorderSizePixel = 0
     frame.ZIndex = 999
     frame.Parent = gui
     corner(frame, 10)
 
-    local color = Theme.Warning
-    if typeStr == "error" then color = Theme.Danger
-    elseif typeStr == "success" then color = Theme.Success
-    elseif typeStr == "info" then color = Theme.Info end
+    local stroke = addStroke(frame, color, 1.2, 0.35, { color, Theme.Border }, 90)
 
-    local stroke = Instance.new("UIStroke", frame)
-    stroke.Color = color
-    stroke.Thickness = 1.5
-    stroke.Transparency = 0.2
+    local accent = Instance.new("Frame", frame)
+    accent.Size = UDim2.new(0, 3, 1, -16)
+    accent.Position = UDim2.new(0, 0, 0, 8)
+    accent.BackgroundColor3 = color
+    accent.BorderSizePixel = 0
+    accent.ZIndex = 1001
+    corner(accent, 999)
+
+    local iconBadge = Instance.new("Frame", frame)
+    iconBadge.Size = UDim2.new(0, 28, 0, 28)
+    iconBadge.Position = UDim2.new(0, 12, 0, 12)
+    iconBadge.BackgroundColor3 = Theme.Surface2
+    iconBadge.BorderSizePixel = 0
+    iconBadge.ZIndex = 1001
+    corner(iconBadge, 999)
+    addStroke(iconBadge, color, 1.2, 0.2)
+
+    local dot = Instance.new("Frame", iconBadge)
+    dot.Size = UDim2.new(0, 10, 0, 10)
+    dot.Position = UDim2.new(0.5, -5, 0.5, -5)
+    dot.BackgroundColor3 = color
+    dot.BorderSizePixel = 0
+    dot.ZIndex = 1002
+    corner(dot, 999)
 
     local t = Instance.new("TextLabel", frame)
-    t.Size = UDim2.new(1, -20, 0, 22)
-    t.Position = UDim2.new(0, 12, 0, 8)
+    t.Size = UDim2.new(1, -58, 0, 20)
+    t.Position = UDim2.new(0, 48, 0, 10)
     t.BackgroundTransparency = 1
     t.Font = Theme.FontBold
-    t.TextSize = 12
-    t.TextColor3 = color
+    t.TextSize = 13
+    t.TextColor3 = Theme.Text
     t.TextXAlignment = Enum.TextXAlignment.Left
+    t.TextTruncate = Enum.TextTruncate.AtEnd
     t.Text = tostring(title)
-    t.ZIndex = 1000
+    t.ZIndex = 1001
 
     local c = Instance.new("TextLabel", frame)
-    c.Size = UDim2.new(1, -20, 0, 32)
-    c.Position = UDim2.new(0, 12, 0, 28)
+    c.Size = UDim2.new(1, -58, 0, 28)
+    c.Position = UDim2.new(0, 48, 0, 30)
     c.BackgroundTransparency = 1
     c.Font = Theme.Font
-    c.TextSize = 10
-    c.TextColor3 = Theme.Text
+    c.TextSize = 11
+    c.TextColor3 = Theme.TextDim
     c.TextXAlignment = Enum.TextXAlignment.Left
     c.TextWrapped = true
+    c.TextTruncate = Enum.TextTruncate.AtEnd
     c.Text = tostring(content)
-    c.ZIndex = 1000
+    c.ZIndex = 1001
+
+    local progBg = Instance.new("Frame", frame)
+    progBg.Size = UDim2.new(1, -24, 0, 2)
+    progBg.Position = UDim2.new(0, 12, 1, -6)
+    progBg.BackgroundColor3 = Theme.Surface3
+    progBg.BorderSizePixel = 0
+    progBg.ZIndex = 1001
+    corner(progBg, 999)
+
+    local progFill = Instance.new("Frame", progBg)
+    progFill.Size = UDim2.new(1, 0, 1, 0)
+    progFill.BackgroundColor3 = color
+    progFill.BorderSizePixel = 0
+    progFill.ZIndex = 1002
+    corner(progFill, 999)
+
+    TweenService:Create(progFill, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+        Size = UDim2.new(0, 0, 1, 0)
+    }):Play()
 
     table.insert(activeNotifs, frame)
-    TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = UDim2.new(1, -300, 0, 80 + idx * 76) }):Play()
+
+    TweenService:Create(frame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+        Position = UDim2.new(1, -330, 0, 86 + idx * 84)
+    }):Play()
+
     task.delay(duration, function()
         for i, n in ipairs(activeNotifs) do
-            if n == frame then table.remove(activeNotifs, i); break end
+            if n == frame then
+                table.remove(activeNotifs, i)
+                break
+            end
         end
         if not frame or not frame.Parent then return end
-        TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In), { Position = UDim2.new(1, 20, 0, frame.Position.Y.Offset) }):Play()
-        task.wait(0.3)
+        TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+            Position = UDim2.new(1, 40, 0, frame.Position.Y.Offset)
+        }):Play()
+        task.wait(0.28)
         if frame and frame.Parent then frame:Destroy() end
     end)
+end
+
+function UI.notify(title, content, duration, isError)
+    if not UI._gui then return end
+    pushNotify(UI._gui, title, content, duration, isError and "error" or "info")
 end
 
 function UI:ShowError(sourceFile, errMsg)
@@ -353,6 +572,173 @@ function UI:ShowError(sourceFile, errMsg)
         pcall(function()
             self._window:setSubtitle("Error: " .. tostring(sourceFile))
         end)
+    end
+end
+
+local function drawTabIcon(holder, nameKey)
+    local parts = {}
+    local function addPart(obj, isStroke)
+        table.insert(parts, { obj = obj, isStroke = isStroke })
+        return obj
+    end
+
+    if nameKey == "tab_combat" then
+        local ring = Instance.new("Frame", holder)
+        ring.Size = UDim2.new(0, 13, 0, 13)
+        ring.Position = UDim2.new(0.5, -6, 0.5, -6)
+        ring.BackgroundTransparency = 1
+        corner(ring, 999)
+        addPart(addStroke(ring, Theme.Text, 1.5, 0), true)
+
+        local center = Instance.new("Frame", holder)
+        center.Size = UDim2.new(0, 3, 0, 3)
+        center.Position = UDim2.new(0.5, -1, 0.5, -1)
+        center.BackgroundColor3 = Theme.Text
+        center.BorderSizePixel = 0
+        corner(center, 999)
+        addPart(center, false)
+
+        for _, cfg in ipairs({
+            { UDim2.new(0.5, -0.5, 0, 0), UDim2.new(0, 1, 0, 4) },
+            { UDim2.new(0.5, -0.5, 1, -4), UDim2.new(0, 1, 0, 4) },
+            { UDim2.new(0, 0, 0.5, -0.5), UDim2.new(0, 4, 0, 1) },
+            { UDim2.new(1, -4, 0.5, -0.5), UDim2.new(0, 4, 0, 1) },
+        }) do
+            local tick = Instance.new("Frame", holder)
+            tick.Position = cfg[1]
+            tick.Size = cfg[2]
+            tick.BackgroundColor3 = Theme.Text
+            tick.BorderSizePixel = 0
+            addPart(tick, false)
+        end
+    elseif nameKey == "tab_weapon" then
+        local body = Instance.new("Frame", holder)
+        body.Size = UDim2.new(0, 14, 0, 5)
+        body.Position = UDim2.new(0.5, -7, 0.5, -3)
+        body.BackgroundColor3 = Theme.Text
+        body.BorderSizePixel = 0
+        corner(body, 2)
+        addPart(body, false)
+
+        local barrel = Instance.new("Frame", holder)
+        barrel.Size = UDim2.new(0, 5, 0, 2)
+        barrel.Position = UDim2.new(0.5, 5, 0.5, -1.5)
+        barrel.BackgroundColor3 = Theme.Text
+        barrel.BorderSizePixel = 0
+        addPart(barrel, false)
+
+        local grip = Instance.new("Frame", holder)
+        grip.Size = UDim2.new(0, 3, 0, 6)
+        grip.Position = UDim2.new(0.5, -5, 0.5, 1)
+        grip.Rotation = 18
+        grip.BackgroundColor3 = Theme.Text
+        grip.BorderSizePixel = 0
+        corner(grip, 1)
+        addPart(grip, false)
+    elseif nameKey == "tab_movement" then
+        local top = Instance.new("Frame", holder)
+        top.Size = UDim2.new(0, 10, 0, 2)
+        top.Position = UDim2.new(0.5, -6, 0.5, -5)
+        top.Rotation = 42
+        top.BackgroundColor3 = Theme.Text
+        top.BorderSizePixel = 0
+        corner(top, 2)
+        addPart(top, false)
+
+        local bot = Instance.new("Frame", holder)
+        bot.Size = UDim2.new(0, 10, 0, 2)
+        bot.Position = UDim2.new(0.5, -6, 0.5, 3)
+        bot.Rotation = -42
+        bot.BackgroundColor3 = Theme.Text
+        bot.BorderSizePixel = 0
+        corner(bot, 2)
+        addPart(bot, false)
+    elseif nameKey == "tab_visuals" then
+        local eye = Instance.new("Frame", holder)
+        eye.Size = UDim2.new(0, 15, 0, 9)
+        eye.Position = UDim2.new(0.5, -7.5, 0.5, -4.5)
+        eye.BackgroundTransparency = 1
+        corner(eye, 999)
+        addPart(addStroke(eye, Theme.Text, 1.5, 0), true)
+
+        local pupil = Instance.new("Frame", holder)
+        pupil.Size = UDim2.new(0, 5, 0, 5)
+        pupil.Position = UDim2.new(0.5, -2.5, 0.5, -2.5)
+        pupil.BackgroundColor3 = Theme.Text
+        pupil.BorderSizePixel = 0
+        corner(pupil, 999)
+        addPart(pupil, false)
+    elseif nameKey == "tab_language" then
+        local globe = Instance.new("Frame", holder)
+        globe.Size = UDim2.new(0, 13, 0, 13)
+        globe.Position = UDim2.new(0.5, -6.5, 0.5, -6.5)
+        globe.BackgroundTransparency = 1
+        corner(globe, 999)
+        addPart(addStroke(globe, Theme.Text, 1.4, 0), true)
+
+        local vLine = Instance.new("Frame", holder)
+        vLine.Size = UDim2.new(0, 5, 0, 13)
+        vLine.Position = UDim2.new(0.5, -2.5, 0.5, -6.5)
+        vLine.BackgroundTransparency = 1
+        corner(vLine, 999)
+        addPart(addStroke(vLine, Theme.Text, 1, 0.2), true)
+
+        local hLine = Instance.new("Frame", holder)
+        hLine.Size = UDim2.new(0, 13, 0, 1)
+        hLine.Position = UDim2.new(0.5, -6.5, 0.5, -0.5)
+        hLine.BackgroundColor3 = Theme.Text
+        hLine.BorderSizePixel = 0
+        addPart(hLine, false)
+    elseif nameKey == "tab_settings" then
+        local gear = Instance.new("Frame", holder)
+        gear.Size = UDim2.new(0, 10, 0, 10)
+        gear.Position = UDim2.new(0.5, -5, 0.5, -5)
+        gear.BackgroundTransparency = 1
+        corner(gear, 999)
+        addPart(addStroke(gear, Theme.Text, 1.6, 0), true)
+
+        local core = Instance.new("Frame", holder)
+        core.Size = UDim2.new(0, 3, 0, 3)
+        core.Position = UDim2.new(0.5, -1.5, 0.5, -1.5)
+        core.BackgroundColor3 = Theme.Text
+        core.BorderSizePixel = 0
+        corner(core, 999)
+        addPart(core, false)
+
+        for _, cfg in ipairs({
+            { UDim2.new(0.5, -0.5, 0, 1), UDim2.new(0, 1, 0, 3) },
+            { UDim2.new(0.5, -0.5, 1, -4), UDim2.new(0, 1, 0, 3) },
+            { UDim2.new(0, 1, 0.5, -0.5), UDim2.new(0, 3, 0, 1) },
+            { UDim2.new(1, -4, 0.5, -0.5), UDim2.new(0, 3, 0, 1) },
+        }) do
+            local tooth = Instance.new("Frame", holder)
+            tooth.Position = cfg[1]
+            tooth.Size = cfg[2]
+            tooth.BackgroundColor3 = Theme.Text
+            tooth.BorderSizePixel = 0
+            addPart(tooth, false)
+        end
+    else
+        local diamond = Instance.new("Frame", holder)
+        diamond.Size = UDim2.new(0, 8, 0, 8)
+        diamond.Position = UDim2.new(0.5, -4, 0.5, -4)
+        diamond.Rotation = 45
+        diamond.BackgroundColor3 = Theme.Text
+        diamond.BorderSizePixel = 0
+        corner(diamond, 2)
+        addPart(diamond, false)
+    end
+
+    return parts
+end
+
+local function setIconColor(parts, color)
+    for _, item in ipairs(parts) do
+        if item.isStroke then
+            item.obj.Color = color
+        else
+            item.obj.BackgroundColor3 = color
+        end
     end
 end
 
@@ -375,6 +761,7 @@ function UI:CreateWindow(opts)
     gui.Name = "BetaX"
     gui.ResetOnSpawn = false
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.DisplayOrder = 999
     gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
     self._gui = gui
 
@@ -392,32 +779,60 @@ function UI:CreateWindow(opts)
 
     local frame = Instance.new("Frame", gui)
     frame.Name = "Main"
-    frame.Size = UDim2.new(0, 620, 0, 470)
-    frame.Position = UDim2.new(0.5, -310, 0.5, -235)
+    frame.Size = UDim2.new(0, 660, 0, 486)
+    frame.Position = UDim2.new(0.5, -330, 0.5, -243)
     frame.BackgroundColor3 = Theme.Bg
     frame.BorderSizePixel = 0
     frame.ClipsDescendants = true
-    corner(frame, 12)
+    frame.ZIndex = 2
+    corner(frame, 14)
     Window.frame = frame
 
-    local stroke = Instance.new("UIStroke", frame)
-    stroke.Color = Theme.Gold
-    stroke.Thickness = 1.5
-    stroke.Transparency = 0.45
+    local bgGrad = addGradient(frame, Color3.fromRGB(12, 16, 25), Color3.fromRGB(6, 9, 14), 90)
 
-    local snowLayer = Instance.new("Frame", frame)
+    local frameStroke = addStroke(frame, Theme.Border, 1.2, 0.25, { Theme.Primary, Theme.Ice }, 45)
+
+    -- Ambient background glow layer (behind UI)
+    local ambient = Instance.new("Frame", frame)
+    ambient.Name = "Ambient"
+    ambient.Size = UDim2.new(1, 0, 1, 0)
+    ambient.BackgroundTransparency = 1
+    ambient.ZIndex = 0
+    ambient.Active = false
+
+    local glowTL = Instance.new("ImageLabel", ambient)
+    glowTL.BackgroundTransparency = 1
+    glowTL.Image = GLOW_ASSET
+    glowTL.ImageColor3 = Theme.Primary
+    glowTL.ImageTransparency = 0.84
+    glowTL.Size = UDim2.new(0, 240, 0, 240)
+    glowTL.Position = UDim2.new(0, -90, 0, -90)
+    glowTL.ZIndex = 0
+
+    local glowBR = Instance.new("ImageLabel", ambient)
+    glowBR.BackgroundTransparency = 1
+    glowBR.Image = GLOW_ASSET
+    glowBR.ImageColor3 = Theme.Ice
+    glowBR.ImageTransparency = 0.88
+    glowBR.Size = UDim2.new(0, 260, 0, 260)
+    glowBR.Position = UDim2.new(1, -170, 1, -170)
+    glowBR.ZIndex = 0
+
+    local snowLayer = Instance.new("Frame", ambient)
     snowLayer.Size = UDim2.new(1, 0, 1, 0)
     snowLayer.BackgroundTransparency = 1
     snowLayer.ZIndex = 0
+    snowLayer.Active = false
+
     local snow = {}
     do
         local rng = Random.new()
-        for _ = 1, 18 do
+        for _ = 1, 16 do
             local s = Instance.new("Frame")
-            local sz = rng:NextNumber(2, 4)
+            local sz = rng:NextNumber(2, 3)
             s.Size = UDim2.new(0, sz, 0, sz)
             s.BackgroundColor3 = Theme.Snow
-            s.BackgroundTransparency = rng:NextNumber(0.35, 0.75)
+            s.BackgroundTransparency = rng:NextNumber(0.72, 0.9)
             s.BorderSizePixel = 0
             s.ZIndex = 0
             corner(s, 999)
@@ -429,46 +844,60 @@ function UI:CreateWindow(opts)
                 frame = s,
                 x = x,
                 y = y,
-                speed = rng:NextNumber(10, 28),
+                speed = rng:NextNumber(8, 20),
+                sway = rng:NextNumber(0.1, 0.4),
+                phase = rng:NextNumber(0, 6.28),
             })
         end
     end
 
+    -- Header
     local header = Instance.new("Frame", frame)
-    header.Size = UDim2.new(1, 0, 0, 64)
+    header.Size = UDim2.new(1, 0, 0, 68)
     header.BackgroundColor3 = Theme.Surface
+    header.BackgroundTransparency = 0.06
     header.BorderSizePixel = 0
     header.Active = true
-    header.ZIndex = 2
-    corner(header, 12)
+    header.ZIndex = 5
+    corner(header, 14)
 
     local headerFix = Instance.new("Frame", header)
-    headerFix.Size = UDim2.new(1, 0, 0, 12)
-    headerFix.Position = UDim2.new(0, 0, 1, -12)
+    headerFix.Size = UDim2.new(1, 0, 0, 14)
+    headerFix.Position = UDim2.new(0, 0, 1, -14)
     headerFix.BackgroundColor3 = Theme.Surface
+    headerFix.BackgroundTransparency = 0.06
     headerFix.BorderSizePixel = 0
-    headerFix.ZIndex = 2
+    headerFix.ZIndex = 5
+
+    local headerGrad = addGradient(header, Color3.fromRGB(22, 28, 40), Color3.fromRGB(12, 16, 24), 90)
 
     local headerLine = Instance.new("Frame", header)
     headerLine.Size = UDim2.new(1, -24, 0, 1)
     headerLine.Position = UDim2.new(0, 12, 1, -1)
-    headerLine.BackgroundColor3 = Theme.Primary
-    headerLine.BackgroundTransparency = 0.55
+    headerLine.BackgroundColor3 = Theme.BorderLight
+    headerLine.BackgroundTransparency = 0.35
     headerLine.BorderSizePixel = 0
-    headerLine.ZIndex = 3
+    headerLine.ZIndex = 6
+    addGradient(headerLine, Theme.Primary, Theme.Ice, 0)
 
+    -- Drag area (excludes profile & minimize)
+    local dragArea = Instance.new("Frame", header)
+    dragArea.Size = UDim2.new(1, -400, 1, 0)
+    dragArea.Position = UDim2.new(0, 0, 0, 0)
+    dragArea.BackgroundTransparency = 1
+    dragArea.Active = true
+    dragArea.ZIndex = 6
+
+    -- Logo
     local logoHolder = Instance.new("Frame", header)
     logoHolder.Size = UDim2.new(0, 44, 0, 44)
-    logoHolder.Position = UDim2.new(0, 12, 0, 10)
-    logoHolder.BackgroundColor3 = Color3.fromRGB(28, 12, 16)
+    logoHolder.Position = UDim2.new(0, 14, 0, 12)
+    logoHolder.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
     logoHolder.BorderSizePixel = 0
-    logoHolder.ZIndex = 3
+    logoHolder.ZIndex = 7
     corner(logoHolder, 999)
-
-    local logoStroke = Instance.new("UIStroke", logoHolder)
-    logoStroke.Color = Theme.Primary
-    logoStroke.Thickness = 2
-    logoStroke.Transparency = 0.1
+    addStroke(logoHolder, Theme.Primary, 1.8, 0, { Theme.Primary, Theme.Gold }, 45)
+    addGlow(logoHolder, Theme.Primary, 0.72, UDim2.new(1, 18, 1, 18), UDim2.new(0, -9, 0, -9), 6)
 
     local logoImgResolved = resolveLogo()
     if logoImgResolved then
@@ -478,76 +907,80 @@ function UI:CreateWindow(opts)
         img.BackgroundTransparency = 1
         img.Image = logoImgResolved
         img.ScaleType = Enum.ScaleType.Fit
-        img.ZIndex = 4
+        img.ZIndex = 8
+        pcall(function() img.ResampleMode = Enum.ResamplerMode.Default end)
         corner(img, 999)
     else
         local bx = Instance.new("TextLabel", logoHolder)
         bx.Size = UDim2.new(1, 0, 1, 0)
         bx.BackgroundTransparency = 1
-        bx.Font = Theme.FontBold
-        bx.TextSize = 18
+        bx.Font = Theme.FontExtra
+        bx.TextSize = 17
         bx.TextColor3 = Theme.Snow
         bx.Text = "BX"
-        bx.ZIndex = 4
+        bx.ZIndex = 8
         local hat = Instance.new("Frame", logoHolder)
         hat.Size = UDim2.new(0, 20, 0, 8)
-        hat.Position = UDim2.new(0, 20, 0, 2)
+        hat.Position = UDim2.new(0, 20, 0, 1)
         hat.BackgroundColor3 = Theme.Primary
         hat.BorderSizePixel = 0
         hat.Rotation = -18
-        hat.ZIndex = 5
+        hat.ZIndex = 9
         corner(hat, 4)
         local trim = Instance.new("Frame", hat)
         trim.Size = UDim2.new(1, 0, 0, 3)
         trim.Position = UDim2.new(0, 0, 1, -3)
         trim.BackgroundColor3 = Theme.Snow
         trim.BorderSizePixel = 0
-        trim.ZIndex = 5
+        trim.ZIndex = 9
         corner(trim, 2)
         local pom = Instance.new("Frame", logoHolder)
         pom.Size = UDim2.new(0, 6, 0, 6)
-        pom.Position = UDim2.new(0, 36, 0, 1)
+        pom.Position = UDim2.new(0, 36, 0, 0)
         pom.BackgroundColor3 = Theme.Snow
         pom.BorderSizePixel = 0
-        pom.ZIndex = 5
+        pom.ZIndex = 9
         corner(pom, 999)
     end
 
+    -- Brand title
     local title = Instance.new("TextLabel", header)
-    title.Size = UDim2.new(0, 84, 0, 22)
-    title.Position = UDim2.new(0, 66, 0, 8)
+    title.Size = UDim2.new(0, 90, 0, 22)
+    title.Position = UDim2.new(0, 68, 0, 9)
     title.BackgroundTransparency = 1
-    title.Font = Theme.FontBold
-    title.TextColor3 = Theme.Snow
-    title.TextSize = 16
+    title.Font = Theme.FontExtra
+    title.TextColor3 = Theme.Text
+    title.TextSize = 17
     title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Active = true
-    title.ZIndex = 3
+    title.ZIndex = 7
+    addGradient(title, Theme.Snow, Theme.Ice, 0)
     UI:registerUpdater(function() title.Text = UI.tr("window_title") end)
     title.Text = UI.tr("window_title")
 
     local xmasBadge = Instance.new("TextLabel", header)
-    xmasBadge.Size = UDim2.new(0, 46, 0, 16)
-    xmasBadge.Position = UDim2.new(0, 134, 0, 11)
+    xmasBadge.Size = UDim2.new(0, 46, 0, 17)
+    xmasBadge.Position = UDim2.new(0, 146, 0, 12)
     xmasBadge.BackgroundColor3 = Theme.Primary
     xmasBadge.BorderSizePixel = 0
-    xmasBadge.Font = Theme.FontBold
+    xmasBadge.Font = Theme.FontExtra
     xmasBadge.TextSize = 9
     xmasBadge.TextColor3 = Theme.Snow
     xmasBadge.Text = "XMAS"
-    xmasBadge.ZIndex = 3
-    corner(xmasBadge, 4)
+    xmasBadge.ZIndex = 8
+    corner(xmasBadge, 5)
+    addGradient(xmasBadge, Theme.Primary, Theme.Gold2, 0)
+    addGlow(xmasBadge, Theme.Primary, 0.78, UDim2.new(1, 10, 1, 10), UDim2.new(0, -5, 0, -5), 7)
 
     local sub = Instance.new("TextLabel", header)
-    sub.Size = UDim2.new(0, 250, 0, 16)
-    sub.Position = UDim2.new(0, 66, 0, 31)
+    sub.Size = UDim2.new(0, 240, 0, 16)
+    sub.Position = UDim2.new(0, 68, 0, 34)
     sub.BackgroundTransparency = 1
-    sub.Font = Theme.Font
+    sub.Font = Theme.FontBold
     sub.Text = UI.tr("loading")
     sub.TextColor3 = Theme.TextDim
-    sub.TextSize = 11
+    sub.TextSize = 10
     sub.TextXAlignment = Enum.TextXAlignment.Left
-    sub.ZIndex = 3
+    sub.ZIndex = 7
     Window.subtitle = sub
     Window.subtitleKey = "loading"
 
@@ -555,59 +988,58 @@ function UI:CreateWindow(opts)
         if Window.subtitleKey then sub.Text = UI.tr(Window.subtitleKey) end
     end)
 
-    local profile = Instance.new("Frame", header)
-    profile.Size = UDim2.new(0, 200, 0, 44)
-    profile.Position = UDim2.new(1, -255, 0, 10)
-    profile.BackgroundTransparency = 1
-    profile.ZIndex = 3
+    -- Profile Card
+    local profileCard = Instance.new("Frame", header)
+    profileCard.Size = UDim2.new(0, 226, 0, 48)
+    profileCard.Position = UDim2.new(1, -272, 0, 10)
+    profileCard.BackgroundColor3 = Theme.Surface2
+    profileCard.BackgroundTransparency = 0.25
+    profileCard.BorderSizePixel = 0
+    profileCard.ZIndex = 7
+    corner(profileCard, 12)
+    addStroke(profileCard, Theme.Border, 1, 0.2)
 
-    local avatarHolder = Instance.new("Frame", profile)
-    avatarHolder.Size = UDim2.new(0, 38, 0, 38)
-    avatarHolder.Position = UDim2.new(0, 0, 0, 3)
-    avatarHolder.BackgroundColor3 = Theme.Surface2
+    local avatarHolder = Instance.new("Frame", profileCard)
+    avatarHolder.Size = UDim2.new(0, 36, 0, 36)
+    avatarHolder.Position = UDim2.new(0, 6, 0, 6)
+    avatarHolder.BackgroundColor3 = Theme.Surface3
     avatarHolder.BorderSizePixel = 0
-    avatarHolder.ZIndex = 3
+    avatarHolder.ZIndex = 8
     corner(avatarHolder, 999)
-
-    local avatarStroke = Instance.new("UIStroke", avatarHolder)
-    avatarStroke.Color = Theme.Gold
-    avatarStroke.Thickness = 1.5
-    avatarStroke.Transparency = 0.15
+    addStroke(avatarHolder, Theme.Gold, 1.6, 0, { Theme.Gold, Theme.Primary }, 45)
 
     local avatar = Instance.new("ImageLabel", avatarHolder)
     avatar.Size = UDim2.new(1, -4, 1, -4)
     avatar.Position = UDim2.new(0, 2, 0, 2)
     avatar.BackgroundTransparency = 1
     avatar.Image = avatarImg
-    avatar.ZIndex = 4
+    avatar.ZIndex = 9
     corner(avatar, 999)
 
     local onlineDot = Instance.new("Frame", avatarHolder)
     onlineDot.Size = UDim2.new(0, 9, 0, 9)
-    onlineDot.Position = UDim2.new(1, -10, 1, -10)
-    onlineDot.BackgroundColor3 = Theme.Success
+    onlineDot.Position = UDim2.new(1, -9, 1, -9)
+    onlineDot.BackgroundColor3 = Theme.Emerald
     onlineDot.BorderSizePixel = 0
-    onlineDot.ZIndex = 5
+    onlineDot.ZIndex = 10
     corner(onlineDot, 999)
-    local dotStroke = Instance.new("UIStroke", onlineDot)
-    dotStroke.Color = Theme.Bg
-    dotStroke.Thickness = 1.5
+    addStroke(onlineDot, Theme.BgDeep, 1.5, 0)
 
-    local nameLbl = Instance.new("TextLabel", profile)
-    nameLbl.Size = UDim2.new(0, 156, 0, 16)
-    nameLbl.Position = UDim2.new(0, 44, 0, 2)
+    local nameLbl = Instance.new("TextLabel", profileCard)
+    nameLbl.Size = UDim2.new(0, 110, 0, 15)
+    nameLbl.Position = UDim2.new(0, 48, 0, 6)
     nameLbl.BackgroundTransparency = 1
     nameLbl.Font = Theme.FontBold
     nameLbl.TextSize = 12
-    nameLbl.TextColor3 = Theme.Snow
+    nameLbl.TextColor3 = Theme.Text
     nameLbl.TextXAlignment = Enum.TextXAlignment.Left
     nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
     nameLbl.Text = displayName
-    nameLbl.ZIndex = 3
+    nameLbl.ZIndex = 8
 
-    local userLbl = Instance.new("TextLabel", profile)
-    userLbl.Size = UDim2.new(0, 156, 0, 12)
-    userLbl.Position = UDim2.new(0, 44, 0, 18)
+    local userLbl = Instance.new("TextLabel", profileCard)
+    userLbl.Size = UDim2.new(0, 110, 0, 12)
+    userLbl.Position = UDim2.new(0, 48, 0, 21)
     userLbl.BackgroundTransparency = 1
     userLbl.Font = Theme.Font
     userLbl.TextSize = 9
@@ -615,44 +1047,69 @@ function UI:CreateWindow(opts)
     userLbl.TextXAlignment = Enum.TextXAlignment.Left
     userLbl.TextTruncate = Enum.TextTruncate.AtEnd
     userLbl.Text = "@" .. userName
-    userLbl.ZIndex = 3
+    userLbl.ZIndex = 8
 
-    local pidLbl = Instance.new("TextLabel", profile)
-    pidLbl.Size = UDim2.new(0, 156, 0, 12)
-    pidLbl.Position = UDim2.new(0, 44, 0, 30)
+    local pidPill = Instance.new("Frame", profileCard)
+    pidPill.Size = UDim2.new(0, 58, 0, 15)
+    pidPill.Position = UDim2.new(1, -63, 0, 7)
+    pidPill.BackgroundColor3 = Theme.Surface
+    pidPill.BorderSizePixel = 0
+    pidPill.ZIndex = 8
+    corner(pidPill, 5)
+    addStroke(pidPill, pid and Theme.Emerald or Theme.Border, 1, 0.2)
+
+    local pidLbl = Instance.new("TextLabel", pidPill)
+    pidLbl.Size = UDim2.new(1, 0, 1, 0)
     pidLbl.BackgroundTransparency = 1
-    pidLbl.Font = Theme.FontBold
-    pidLbl.TextSize = 9
-    pidLbl.TextColor3 = Theme.Gold
-    pidLbl.TextXAlignment = Enum.TextXAlignment.Left
-    pidLbl.Text = "PID: " .. tostring(pid)
-    pidLbl.ZIndex = 3
+    pidLbl.Font = Theme.FontExtra
+    pidLbl.TextSize = 8
+    pidLbl.TextColor3 = pid and Theme.Emerald or Theme.TextMuted
+    pidLbl.Text = pid and ("PID " .. tostring(pid)) or "PID ---"
+    pidLbl.ZIndex = 9
 
+    -- Minimize button
     local minBtn = Instance.new("TextButton", header)
-    minBtn.Size = UDim2.new(0, 30, 0, 30)
-    minBtn.Position = UDim2.new(1, -40, 0.5, -15)
+    minBtn.Size = UDim2.new(0, 32, 0, 32)
+    minBtn.Position = UDim2.new(1, -40, 0.5, -16)
     minBtn.BackgroundColor3 = Theme.Surface2
     minBtn.Text = "-"
-    minBtn.Font = Theme.FontBold
+    minBtn.Font = Theme.FontExtra
     minBtn.TextSize = 18
-    minBtn.TextColor3 = Theme.Text
+    minBtn.TextColor3 = Theme.TextDim
     minBtn.AutoButtonColor = false
-    minBtn.ZIndex = 4
-    corner(minBtn, 6)
+    minBtn.ZIndex = 8
+    corner(minBtn, 8)
 
+    local minGlow = addGlow(minBtn, Theme.Primary, 0.9, UDim2.new(1, 10, 1, 10), UDim2.new(0, -5, 0, -5), 7)
+
+    -- Sidebar
     local sidebar = Instance.new("Frame", frame)
-    sidebar.Size = UDim2.new(0, 135, 1, -80)
-    sidebar.Position = UDim2.new(0, 10, 0, 72)
+    sidebar.Size = UDim2.new(0, 148, 1, -82)
+    sidebar.Position = UDim2.new(0, 12, 0, 74)
     sidebar.BackgroundColor3 = Theme.Surface
+    sidebar.BackgroundTransparency = 0.12
     sidebar.BorderSizePixel = 0
-    sidebar.ZIndex = 2
-    corner(sidebar, 10)
+    sidebar.ZIndex = 4
+    corner(sidebar, 12)
+    addStroke(sidebar, Theme.Border, 1, 0.35)
+    addTopHighlight(sidebar)
 
+    local sideLayout = Instance.new("UIListLayout", sidebar)
+    sideLayout.FillDirection = Enum.FillDirection.Vertical
+    sideLayout.Padding = UDim.new(0, 6)
+    sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+    local sidePad = Instance.new("UIPadding", sidebar)
+    sidePad.PaddingTop = UDim.new(0, 8)
+    sidePad.PaddingBottom = UDim.new(0, 8)
+
+    -- Content holder
     local content = Instance.new("Frame", frame)
-    content.Size = UDim2.new(1, -165, 1, -80)
-    content.Position = UDim2.new(0, 155, 0, 72)
+    content.Size = UDim2.new(1, -172, 1, -82)
+    content.Position = UDim2.new(0, 160, 0, 74)
     content.BackgroundTransparency = 1
-    content.ZIndex = 2
+    content.ZIndex = 4
 
     function Window:setSubtitle(text)
         self.subtitleKey = nil
@@ -663,7 +1120,7 @@ function UI:CreateWindow(opts)
         self.minimized = v
         sidebar.Visible = not v
         content.Visible = not v
-        frame.Size = v and UDim2.new(0, 620, 0, 64) or UDim2.new(0, 620, 0, 470)
+        frame.Size = v and UDim2.new(0, 660, 0, 68) or UDim2.new(0, 660, 0, 486)
     end
 
     function Window:Notify(t, c, d, typeStr)
@@ -680,7 +1137,8 @@ function UI:CreateWindow(opts)
         UI._window = nil
     end
 
-    header.InputBegan:Connect(function(input)
+    -- Drag & hover
+    dragArea.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             Window.drag = { start = input.Position, frameStart = frame.Position }
         end
@@ -704,6 +1162,15 @@ function UI:CreateWindow(opts)
         end
     end))
 
+    minBtn.MouseEnter:Connect(function()
+        TweenService:Create(minBtn, TweenInfo.new(0.15), { BackgroundColor3 = Theme.Primary, TextColor3 = Theme.Snow }):Play()
+        TweenService:Create(minGlow, TweenInfo.new(0.15), { ImageTransparency = 0.55 }):Play()
+    end)
+    minBtn.MouseLeave:Connect(function()
+        TweenService:Create(minBtn, TweenInfo.new(0.15), { BackgroundColor3 = Theme.Surface2, TextColor3 = Theme.TextDim }):Play()
+        TweenService:Create(minGlow, TweenInfo.new(0.15), { ImageTransparency = 0.9 }):Play()
+    end)
+
     table.insert(Window.connections, UserInputService.InputBegan:Connect(function(input, gp)
         if gp then return end
         if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Window.toggleKey then
@@ -724,13 +1191,15 @@ function UI:CreateWindow(opts)
         if #snow == 0 then return end
         local h = frame.AbsoluteSize.Y
         if h <= 0 then return end
+        local t = tick()
         for _, sf in ipairs(snow) do
             sf.y = sf.y + (sf.speed * dt) / h
             if sf.y > 1.02 then
                 sf.y = -0.02
                 sf.x = math.random()
             end
-            sf.frame.Position = UDim2.new(sf.x, 0, sf.y, 0)
+            local swayX = sf.x + math.sin(t * 1.2 + sf.phase) * 0.004 * sf.sway
+            sf.frame.Position = UDim2.new(swayX, 0, sf.y, 0)
         end
     end))
 
@@ -742,19 +1211,49 @@ function UI:CreateWindow(opts)
             window = self,
         }
         local btn = Instance.new("TextButton", sidebar)
-        btn.Size = UDim2.new(1, -16, 0, 36)
-        btn.Position = UDim2.new(0, 8, 0, 8 + #self.tabs * 42)
-        btn.BackgroundColor3 = Theme.Surface
+        btn.Size = UDim2.new(1, -14, 0, 40)
+        btn.BackgroundColor3 = Theme.Surface2
+        btn.BackgroundTransparency = 0.65
         btn.BorderSizePixel = 0
-        btn.Font = Theme.Font
-        btn.TextColor3 = Theme.TextDim
-        btn.TextSize = 12
-        btn.TextXAlignment = Enum.TextXAlignment.Left
+        btn.Text = ""
         btn.AutoButtonColor = false
-        btn.ZIndex = 3
-        corner(btn, 8)
-        UI:registerUpdater(function() btn.Text = "  " .. (icon or "") .. "   " .. UI.tr(nameKey) end)
-        btn.Text = "  " .. (icon or "") .. "   " .. UI.tr(nameKey)
+        btn.ZIndex = 5
+        corner(btn, 9)
+
+        local btnGlow = addGlow(btn, Theme.Primary, 0.94, UDim2.new(1, 16, 1, 16), UDim2.new(0, -8, 0, -8), 4)
+
+        local activeBar = Instance.new("Frame", btn)
+        activeBar.Size = UDim2.new(0, 3, 0, 18)
+        activeBar.Position = UDim2.new(0, 0, 0.5, -9)
+        activeBar.BackgroundColor3 = Theme.Primary
+        activeBar.BorderSizePixel = 0
+        activeBar.ZIndex = 7
+        corner(activeBar, 999)
+        activeBar.Visible = false
+
+        local iconHolder = Instance.new("Frame", btn)
+        iconHolder.Size = UDim2.new(0, 20, 0, 20)
+        iconHolder.Position = UDim2.new(0, 10, 0.5, -10)
+        iconHolder.BackgroundTransparency = 1
+        iconHolder.ZIndex = 6
+        local iconParts = drawTabIcon(iconHolder, nameKey)
+
+        local lbl = Instance.new("TextLabel", btn)
+        lbl.Size = UDim2.new(1, -40, 1, 0)
+        lbl.Position = UDim2.new(0, 36, 0, 0)
+        lbl.BackgroundTransparency = 1
+        lbl.Font = Theme.FontBold
+        lbl.TextSize = 12
+        lbl.TextColor3 = Theme.TextDim
+        lbl.TextXAlignment = Enum.TextXAlignment.Left
+        lbl.TextTruncate = Enum.TextTruncate.AtEnd
+        lbl.ZIndex = 6
+
+        UI:registerUpdater(function()
+            lbl.Text = UI.tr(nameKey)
+        end)
+        lbl.Text = UI.tr(nameKey)
+        setIconColor(iconParts, Theme.TextDim)
 
         local container = Instance.new("ScrollingFrame", content)
         container.Size = UDim2.new(1, 0, 1, 0)
@@ -762,19 +1261,43 @@ function UI:CreateWindow(opts)
         container.BorderSizePixel = 0
         container.CanvasSize = UDim2.new(0, 0, 0, 0)
         container.AutomaticCanvasSize = Enum.AutomaticSize.Y
-        container.ScrollBarThickness = 4
+        container.ScrollBarThickness = 3
         container.ScrollBarImageColor3 = Theme.Primary
-        container.ScrollBarImageTransparency = 0.4
+        container.ScrollBarImageTransparency = 0.5
         container.Visible = false
-        container.ZIndex = 3
+        container.ZIndex = 5
 
         local layout = Instance.new("UIListLayout", container)
         layout.FillDirection = Enum.FillDirection.Vertical
-        layout.Padding = UDim.new(0, 6)
+        layout.Padding = UDim.new(0, 8)
+        layout.SortOrder = Enum.SortOrder.LayoutOrder
 
-        local pad = Instance.new("Frame", container)
-        pad.Size = UDim2.new(1, 0, 0, 8)
-        pad.BackgroundTransparency = 1
+        local pad = Instance.new("UIPadding", container)
+        pad.PaddingTop = UDim.new(0, 2)
+        pad.PaddingBottom = UDim.new(0, 12)
+        pad.PaddingRight = UDim.new(0, 6)
+
+        local orderCounter = 0
+        local function assignOrder(child)
+            if child:IsA("GuiObject") and child.LayoutOrder == 0 then
+                orderCounter = orderCounter + 10
+                child.LayoutOrder = orderCounter
+            end
+        end
+        for _, existing in ipairs(container:GetChildren()) do
+            if existing:IsA("GuiObject") then assignOrder(existing) end
+        end
+        table.insert(self.connections, container.ChildAdded:Connect(function(child)
+            if child:IsA("GuiObject") then
+                if child.LayoutOrder == 0 then
+                    assignOrder(child)
+                else
+                    if child.LayoutOrder > orderCounter then
+                        orderCounter = child.LayoutOrder
+                    end
+                end
+            end
+        end))
 
         tab.btn = btn
         tab.container = container
@@ -782,13 +1305,37 @@ function UI:CreateWindow(opts)
         local function activate()
             for _, t in ipairs(self.tabs) do
                 t.container.Visible = false
-                t.btn.BackgroundColor3 = Theme.Surface
-                t.btn.TextColor3 = Theme.TextDim
+                t.btn.BackgroundColor3 = Theme.Surface2
+                t.btn.BackgroundTransparency = 0.65
+                t.lbl.TextColor3 = Theme.TextDim
+                t.activeBar.Visible = false
+                setIconColor(t.iconParts, Theme.TextDim)
+                TweenService:Create(t.btnGlow, TweenInfo.new(0.18), { ImageTransparency = 0.94 }):Play()
             end
             container.Visible = true
             btn.BackgroundColor3 = Theme.Primary
-            btn.TextColor3 = Theme.Snow
+            btn.BackgroundTransparency = 0.82
+            lbl.TextColor3 = Theme.Snow
+            activeBar.Visible = true
+            setIconColor(iconParts, Theme.Snow)
+            TweenService:Create(btnGlow, TweenInfo.new(0.18), { ImageTransparency = 0.62 }):Play()
         end
+
+        tab.lbl = lbl
+        tab.activeBar = activeBar
+        tab.iconParts = iconParts
+        tab.btnGlow = btnGlow
+
+        btn.MouseEnter:Connect(function()
+            if container.Visible then return end
+            TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundTransparency = 0.45 }):Play()
+            TweenService:Create(btnGlow, TweenInfo.new(0.15), { ImageTransparency = 0.82 }):Play()
+        end)
+        btn.MouseLeave:Connect(function()
+            if container.Visible then return end
+            TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundTransparency = 0.65 }):Play()
+            TweenService:Create(btnGlow, TweenInfo.new(0.15), { ImageTransparency = 0.94 }):Play()
+        end)
 
         btn.MouseButton1Click:Connect(activate)
         table.insert(self.tabs, tab)
@@ -796,24 +1343,45 @@ function UI:CreateWindow(opts)
 
         function tab:CreateSection(titleKey)
             local holder = Instance.new("Frame", container)
-            holder.Size = UDim2.new(1, -10, 0, 22)
+            holder.Size = UDim2.new(1, -4, 0, 26)
             holder.BackgroundTransparency = 1
+
+            local bar = Instance.new("Frame", holder)
+            bar.Size = UDim2.new(0, 3, 0, 13)
+            bar.Position = UDim2.new(0, 0, 0.5, -6.5)
+            bar.BackgroundColor3 = Theme.Primary
+            bar.BorderSizePixel = 0
+            corner(bar, 999)
+            addGradient(bar, Theme.Primary, Theme.Gold, 90)
+
             local lbl = Instance.new("TextLabel", holder)
-            lbl.Size = UDim2.new(1, -8, 1, 0)
-            lbl.Position = UDim2.new(0, 4, 0, 0)
+            lbl.Size = UDim2.new(1, -90, 1, 0)
+            lbl.Position = UDim2.new(0, 10, 0, 0)
             lbl.BackgroundTransparency = 1
-            lbl.Font = Theme.FontBold
-            lbl.TextSize = 11
+            lbl.Font = Theme.FontExtra
+            lbl.TextSize = 10
             lbl.TextColor3 = Theme.Gold
             lbl.TextXAlignment = Enum.TextXAlignment.Left
-            UI:registerUpdater(function() lbl.Text = UI.tr(titleKey):upper() end)
-            lbl.Text = UI.tr(titleKey):upper()
+            local function getTitle()
+                if titleKey == "sec_founder" then return "BETAX TEAM" end
+                return UI.tr(titleKey):upper()
+            end
+            UI:registerUpdater(function() lbl.Text = getTitle() end)
+            lbl.Text = getTitle()
+
+            local line = Instance.new("Frame", holder)
+            line.Size = UDim2.new(0, 70, 0, 1)
+            line.Position = UDim2.new(1, -70, 0.5, 0)
+            line.BackgroundColor3 = Theme.BorderLight
+            line.BackgroundTransparency = 0.4
+            line.BorderSizePixel = 0
+            addGradient(line, Theme.BorderLight, Theme.Bg, 0)
             return holder
         end
 
         function tab:CreateLabel(cfg, color)
             local lbl = Instance.new("TextLabel", container)
-            lbl.Size = UDim2.new(1, -10, 0, 20)
+            lbl.Size = UDim2.new(1, -4, 0, 20)
             lbl.BackgroundTransparency = 1
             lbl.Font = Theme.Font
             lbl.TextSize = 11
@@ -832,50 +1400,108 @@ function UI:CreateWindow(opts)
 
         function tab:CreateToggle(cfg)
             cfg = cfg or {}
+            local hasDesc = cfg.Description and cfg.Description ~= ""
             local holder = Instance.new("Frame", container)
-            holder.Size = UDim2.new(1, -10, 0, 38)
-            holder.BackgroundColor3 = Theme.Surface
+            holder.Size = UDim2.new(1, -4, 0, hasDesc and 54 or 46)
+            holder.BackgroundColor3 = Theme.Surface2
+            holder.BackgroundTransparency = 0.25
             holder.BorderSizePixel = 0
-            corner(holder, 6)
+            corner(holder, 10)
+            addStroke(holder, Theme.Border, 1, 0.4)
+            addTopHighlight(holder)
+
+            local iconBox = Instance.new("Frame", holder)
+            iconBox.Size = UDim2.new(0, 24, 0, 24)
+            iconBox.Position = UDim2.new(0, 10, 0.5, -12)
+            iconBox.BackgroundColor3 = Theme.Surface3
+            iconBox.BorderSizePixel = 0
+            corner(iconBox, 7)
+
+            local iconDot = Instance.new("Frame", iconBox)
+            iconDot.Size = UDim2.new(0, 8, 0, 8)
+            iconDot.Position = UDim2.new(0.5, -4, 0.5, -4)
+            iconDot.BackgroundColor3 = Theme.TextMuted
+            iconDot.BorderSizePixel = 0
+            corner(iconDot, 999)
 
             local titleLbl = Instance.new("TextLabel", holder)
-            titleLbl.Size = UDim2.new(0.55, 0, 1, 0)
-            titleLbl.Position = UDim2.new(0, 10, 0, 0)
+            titleLbl.Size = UDim2.new(0.55, 0, 0, hasDesc and 16 or 18)
+            titleLbl.Position = UDim2.new(0, 42, 0, hasDesc and 9 or 0)
             titleLbl.BackgroundTransparency = 1
-            titleLbl.Font = Theme.Font
+            titleLbl.Font = Theme.FontBold
             titleLbl.TextSize = 12
             titleLbl.TextColor3 = Theme.Text
             titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+            titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+
+            local descLbl = nil
+            if hasDesc then
+                descLbl = Instance.new("TextLabel", holder)
+                descLbl.Size = UDim2.new(0.55, 0, 0, 14)
+                descLbl.Position = UDim2.new(0, 42, 0, 26)
+                descLbl.BackgroundTransparency = 1
+                descLbl.Font = Theme.Font
+                descLbl.TextSize = 10
+                descLbl.TextColor3 = Theme.TextDim
+                descLbl.Text = cfg.Description
+                descLbl.TextXAlignment = Enum.TextXAlignment.Left
+                descLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            end
 
             local keyBtn = Instance.new("TextButton", holder)
-            keyBtn.Size = UDim2.new(0, 42, 0, 22)
-            keyBtn.Position = UDim2.new(1, -96, 0.5, -11)
+            keyBtn.Size = UDim2.new(0, 44, 0, 24)
+            keyBtn.Position = UDim2.new(1, -102, 0.5, -12)
+            keyBtn.BackgroundColor3 = Theme.Surface3
+            keyBtn.BorderSizePixel = 0
             keyBtn.Font = Theme.FontBold
             keyBtn.TextSize = 10
-            keyBtn.TextColor3 = Theme.Text
+            keyBtn.TextColor3 = Theme.TextDim
             keyBtn.AutoButtonColor = false
-            corner(keyBtn, 5)
+            corner(keyBtn, 7)
+            addStroke(keyBtn, Theme.Border, 1, 0.35)
 
             local tglBtn = Instance.new("TextButton", holder)
-            tglBtn.Size = UDim2.new(0, 44, 0, 22)
-            tglBtn.Position = UDim2.new(1, -48, 0.5, -11)
-            tglBtn.Font = Theme.FontBold
-            tglBtn.TextSize = 10
-            tglBtn.TextColor3 = Theme.Snow
+            tglBtn.Size = UDim2.new(0, 48, 0, 24)
+            tglBtn.Position = UDim2.new(1, -52, 0.5, -12)
+            tglBtn.BackgroundColor3 = Theme.Surface3
+            tglBtn.BorderSizePixel = 0
+            tglBtn.Text = ""
             tglBtn.AutoButtonColor = false
-            corner(tglBtn, 5)
+            corner(tglBtn, 999)
+            addStroke(tglBtn, Theme.Border, 1, 0.25)
+
+            local knob = Instance.new("Frame", tglBtn)
+            knob.Size = UDim2.new(0, 18, 0, 18)
+            knob.Position = UDim2.new(0, 3, 0.5, -9)
+            knob.BackgroundColor3 = Theme.Snow
+            knob.BorderSizePixel = 0
+            corner(knob, 999)
+            addStroke(knob, Color3.fromRGB(0, 0, 0), 1, 0.7)
 
             local state = cfg.Default and true or false
             local boundKey = cfg.Keybind
 
-            local function updateVisuals()
-                tglBtn.Text = state and "ON" or "OFF"
-                tglBtn.BackgroundColor3 = state and Theme.Success or Theme.Surface2
+            local function applyVisual(tween)
+                local trackColor = state and Theme.Emerald or Theme.Surface3
+                local knobPos = state and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+                local dotColor = state and Theme.Emerald or Theme.TextMuted
+                if tween then
+                    TweenService:Create(tglBtn, TweenInfo.new(0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { BackgroundColor3 = trackColor }):Play()
+                    TweenService:Create(knob, TweenInfo.new(0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = knobPos }):Play()
+                    TweenService:Create(iconDot, TweenInfo.new(0.18), { BackgroundColor3 = dotColor }):Play()
+                else
+                    tglBtn.BackgroundColor3 = trackColor
+                    knob.Position = knobPos
+                    iconDot.BackgroundColor3 = dotColor
+                end
             end
+
             local function updateKeyVisual()
-                keyBtn.Text = boundKey or UI.tr("key_label")
-                keyBtn.BackgroundColor3 = boundKey and Theme.Primary or Theme.Surface2
-                keyBtn.TextColor3 = boundKey and Theme.Snow or Theme.TextDim
+                local txt = boundKey or "—"
+                keyBtn.Text = txt
+                keyBtn.BackgroundColor3 = boundKey and Theme.Primary or Theme.Surface3
+                keyBtn.BackgroundTransparency = boundKey and 0.15 or 0
+                keyBtn.TextColor3 = boundKey and Theme.Snow or Theme.TextMuted
             end
 
             local handle = {
@@ -884,38 +1510,54 @@ function UI:CreateWindow(opts)
                 toggleBtn = tglBtn,
                 GetState = function() return state end,
                 SetState = function(v, silent)
-                    state = v and true or false
-                    updateVisuals()
+                    local nv = v and true or false
+                    if state == nv then
+                        applyVisual(false)
+                        return
+                    end
+                    state = nv
+                    applyVisual(true)
                     if not silent and cfg.Callback then pcall(cfg.Callback, state) end
                 end,
                 Toggle = function()
                     state = not state
-                    updateVisuals()
+                    applyVisual(true)
                     if cfg.Callback then pcall(cfg.Callback, state) end
                 end,
-                setKeybind = function(key) boundKey = key; updateKeyVisual() end,
-                Sync = updateVisuals,
+                setKeybind = function(key)
+                    boundKey = key
+                    updateKeyVisual()
+                end,
+                Sync = function() applyVisual(false) end,
             }
 
-            updateVisuals()
+            applyVisual(false)
             updateKeyVisual()
+
             UI:registerUpdater(function()
                 if cfg.NameKey then
-                    titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. UI.tr(cfg.NameKey)
+                    titleLbl.Text = UI.tr(cfg.NameKey)
                 else
-                    titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. (cfg.Name or "Toggle")
+                    titleLbl.Text = cfg.Name or "Toggle"
                 end
                 updateKeyVisual()
             end)
             if cfg.NameKey then
-                titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. UI.tr(cfg.NameKey)
+                titleLbl.Text = UI.tr(cfg.NameKey)
             else
-                titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. (cfg.Name or "Toggle")
+                titleLbl.Text = cfg.Name or "Toggle"
             end
 
             tglBtn.MouseButton1Click:Connect(function() handle.Toggle() end)
             keyBtn.MouseButton1Click:Connect(function()
                 if cfg.OnKeybindClick then cfg.OnKeybindClick(cfg.FeatureId, handle) end
+            end)
+
+            holder.MouseEnter:Connect(function()
+                TweenService:Create(holder, TweenInfo.new(0.15), { BackgroundTransparency = 0.12 }):Play()
+            end)
+            holder.MouseLeave:Connect(function()
+                TweenService:Create(holder, TweenInfo.new(0.15), { BackgroundTransparency = 0.25 }):Play()
             end)
 
             if cfg.FeatureId then
@@ -929,53 +1571,76 @@ function UI:CreateWindow(opts)
             cfg = cfg or {}
             local minV, maxV = cfg.Min or 0, cfg.Max or 100
             local cur = cfg.Default or minV
+
             local holder = Instance.new("Frame", container)
-            holder.Size = UDim2.new(1, -10, 0, 46)
-            holder.BackgroundColor3 = Theme.Surface
+            holder.Size = UDim2.new(1, -4, 0, 54)
+            holder.BackgroundColor3 = Theme.Surface2
+            holder.BackgroundTransparency = 0.25
             holder.BorderSizePixel = 0
-            corner(holder, 6)
+            corner(holder, 10)
+            addStroke(holder, Theme.Border, 1, 0.4)
+            addTopHighlight(holder)
 
             local titleLbl = Instance.new("TextLabel", holder)
-            titleLbl.Size = UDim2.new(0.7, 0, 0, 18)
-            titleLbl.Position = UDim2.new(0, 10, 0, 4)
+            titleLbl.Size = UDim2.new(0.65, 0, 0, 18)
+            titleLbl.Position = UDim2.new(0, 12, 0, 8)
             titleLbl.BackgroundTransparency = 1
-            titleLbl.Font = Theme.Font
+            titleLbl.Font = Theme.FontBold
             titleLbl.TextSize = 12
             titleLbl.TextColor3 = Theme.Text
             titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+            titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-            local valLbl = Instance.new("TextLabel", holder)
-            valLbl.Size = UDim2.new(0.25, 0, 0, 18)
-            valLbl.Position = UDim2.new(0.72, 0, 0, 4)
+            local valPill = Instance.new("Frame", holder)
+            valPill.Size = UDim2.new(0, 42, 0, 20)
+            valPill.Position = UDim2.new(1, -52, 0, 7)
+            valPill.BackgroundColor3 = Theme.Surface3
+            valPill.BorderSizePixel = 0
+            corner(valPill, 6)
+            addStroke(valPill, Theme.Primary, 1, 0.45)
+
+            local valLbl = Instance.new("TextLabel", valPill)
+            valLbl.Size = UDim2.new(1, 0, 1, 0)
             valLbl.BackgroundTransparency = 1
-            valLbl.Font = Theme.FontBold
-            valLbl.TextSize = 11
+            valLbl.Font = Theme.FontExtra
+            valLbl.TextSize = 10
             valLbl.TextColor3 = Theme.Gold
             valLbl.Text = tostring(cur)
-            valLbl.TextXAlignment = Enum.TextXAlignment.Right
 
             local barBg = Instance.new("Frame", holder)
-            barBg.Size = UDim2.new(1, -20, 0, 5)
-            barBg.Position = UDim2.new(0, 10, 0, 30)
-            barBg.BackgroundColor3 = Theme.Surface2
+            barBg.Size = UDim2.new(1, -24, 0, 5)
+            barBg.Position = UDim2.new(0, 12, 0, 38)
+            barBg.BackgroundColor3 = Theme.Surface3
             barBg.BorderSizePixel = 0
             corner(barBg, 999)
 
+            local rel0 = (cur - minV) / (maxV - minV)
             local fill = Instance.new("Frame", barBg)
-            fill.Size = UDim2.new((cur - minV) / (maxV - minV), 0, 1, 0)
+            fill.Size = UDim2.new(rel0, 0, 1, 0)
             fill.BackgroundColor3 = Theme.Primary
             fill.BorderSizePixel = 0
             corner(fill, 999)
+            addGradient(fill, Theme.Primary, Theme.Gold, 0)
 
-            local click = Instance.new("TextButton", holder)
-            click.Size = UDim2.new(1, 0, 1, 0)
-            click.BackgroundTransparency = 1
-            click.Text = ""
+            local thumb = Instance.new("Frame", holder)
+            thumb.Size = UDim2.new(0, 12, 0, 12)
+            thumb.Position = UDim2.new(rel0, -6, 0, 34.5)
+            thumb.BackgroundColor3 = Theme.Snow
+            thumb.BorderSizePixel = 0
+            thumb.ZIndex = 6
+            corner(thumb, 999)
+            addStroke(thumb, Theme.Primary, 1.5, 0)
+            local thumbGlow = addGlow(thumb, Theme.Primary, 0.6, UDim2.new(1, 10, 1, 10), UDim2.new(0, -5, 0, -5), 5)
 
-            local function setVisual(v)
+            local function setVisual(v, silent)
                 cur = v
-                valLbl.Text = tostring(cur)
-                fill.Size = UDim2.new((cur - minV) / (maxV - minV), 0, 1, 0)
+                local rel = (v - minV) / (maxV - minV)
+                if rel < 0 then rel = 0 end
+                if rel > 1 then rel = 1 end
+                fill.Size = UDim2.new(rel, 0, 1, 0)
+                valLbl.Text = tostring(v)
+                thumb.Position = UDim2.new(rel, -6, 0, 34.5)
+                if not silent and cfg.Callback then pcall(cfg.Callback, v) end
             end
 
             local dragging = false
@@ -985,10 +1650,15 @@ function UI:CreateWindow(opts)
                 local raw = (x - p.X) / s.X
                 if raw < 0 then raw = 0 end
                 if raw > 1 then raw = 1 end
-                local v = math.floor(minV + (maxV - minV) * raw)
-                setVisual(v)
-                if cfg.Callback then pcall(cfg.Callback, v) end
+                local v = math.floor(minV + (maxV - minV) * raw + 0.5)
+                setVisual(v, false)
             end
+
+            local click = Instance.new("TextButton", holder)
+            click.Size = UDim2.new(1, 0, 0, 36)
+            click.Position = UDim2.new(0, 0, 0, 22)
+            click.BackgroundTransparency = 1
+            click.Text = ""
 
             click.MouseButton1Down:Connect(function()
                 dragging = true
@@ -1008,24 +1678,33 @@ function UI:CreateWindow(opts)
             local handle = {
                 id = cfg.FeatureId,
                 SetValue = function(v, silent)
-                    setVisual(v)
-                    if not silent and cfg.Callback then pcall(cfg.Callback, v) end
+                    local clamped = v
+                    if clamped < minV then clamped = minV end
+                    if clamped > maxV then clamped = maxV end
+                    setVisual(clamped, silent)
                 end,
-                Sync = function() setVisual(cur) end,
+                Sync = function() setVisual(cur, true) end,
             }
 
             UI:registerUpdater(function()
                 if cfg.NameKey then
-                    titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. UI.tr(cfg.NameKey)
+                    titleLbl.Text = UI.tr(cfg.NameKey)
                 else
-                    titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. (cfg.Name or "Slider")
+                    titleLbl.Text = cfg.Name or "Slider"
                 end
             end)
             if cfg.NameKey then
-                titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. UI.tr(cfg.NameKey)
+                titleLbl.Text = UI.tr(cfg.NameKey)
             else
-                titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. (cfg.Name or "Slider")
+                titleLbl.Text = cfg.Name or "Slider"
             end
+
+            holder.MouseEnter:Connect(function()
+                TweenService:Create(holder, TweenInfo.new(0.15), { BackgroundTransparency = 0.12 }):Play()
+            end)
+            holder.MouseLeave:Connect(function()
+                TweenService:Create(holder, TweenInfo.new(0.15), { BackgroundTransparency = 0.25 }):Play()
+            end)
 
             if cfg.FeatureId then
                 self.window.handles[cfg.FeatureId] = handle
@@ -1037,15 +1716,18 @@ function UI:CreateWindow(opts)
         function tab:CreateButton(cfg)
             cfg = cfg or {}
             local holder = Instance.new("Frame", container)
-            holder.Size = UDim2.new(1, -10, 0, 34)
-            holder.BackgroundColor3 = cfg.Danger and Color3.fromRGB(60, 25, 25) or Theme.Surface
+            holder.Size = UDim2.new(1, -4, 0, 40)
+            holder.BackgroundColor3 = cfg.Danger and Color3.fromRGB(44, 16, 22) or Theme.Surface2
+            holder.BackgroundTransparency = 0.2
             holder.BorderSizePixel = 0
-            corner(holder, 6)
+            corner(holder, 10)
+            addStroke(holder, cfg.Danger and Theme.Danger or Theme.Border, 1, 0.35)
+            addTopHighlight(holder)
 
             local btn = Instance.new("TextButton", holder)
             btn.Size = UDim2.new(1, 0, 1, 0)
             btn.BackgroundTransparency = 1
-            btn.Font = Theme.Font
+            btn.Font = Theme.FontBold
             btn.TextColor3 = cfg.Danger and Theme.Danger or Theme.Text
             btn.TextSize = 12
             btn.AutoButtonColor = false
@@ -1063,11 +1745,18 @@ function UI:CreateWindow(opts)
             refreshText()
             UI:registerUpdater(refreshText)
 
+            local hoverColor = cfg.Danger and Color3.fromRGB(76, 24, 34) or Theme.Primary
             btn.MouseEnter:Connect(function()
-                holder.BackgroundColor3 = cfg.Danger and Color3.fromRGB(80, 30, 30) or Theme.Primary
+                TweenService:Create(holder, TweenInfo.new(0.15), {
+                    BackgroundColor3 = hoverColor,
+                    BackgroundTransparency = 0.75
+                }):Play()
             end)
             btn.MouseLeave:Connect(function()
-                holder.BackgroundColor3 = cfg.Danger and Color3.fromRGB(60, 25, 25) or Theme.Surface
+                TweenService:Create(holder, TweenInfo.new(0.15), {
+                    BackgroundColor3 = cfg.Danger and Color3.fromRGB(44, 16, 22) or Theme.Surface2,
+                    BackgroundTransparency = 0.2
+                }):Play()
             end)
             btn.MouseButton1Click:Connect(function()
                 if cfg.Callback then pcall(cfg.Callback) end

@@ -1784,7 +1784,8 @@ function Arsenal.Init(ctx)
 
     local CreditsTab = Window:CreateTab("tab_credits", "➕")
     CreditsTab:CreateSection("sec_founder")
-    CreditsTab:CreateLabel({ TextKey = "credits_founder", Color = Color3.fromRGB(255, 50, 50) })
+    CreditsTab:CreateLabel({ Text = "MeiMei - Founder & Head Developer", Color = Color3.fromRGB(255, 70, 76) })
+    CreditsTab:CreateLabel({ Text = "Culidx - Founder & Helper", Color = Color3.fromRGB(255, 208, 102) })
     CreditsTab:CreateSection("sec_community")
     CreditsTab:CreateLabel({ TextKey = "credits_discord", Color = Color3.fromRGB(88, 101, 242) })
     CreditsTab:CreateButton({
