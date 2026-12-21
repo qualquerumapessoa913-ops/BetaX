@@ -52,6 +52,7 @@ function Arsenal.Init(ctx)
         esp = false, espBox = true, espName = true, espDistance = true,
         espHealth = true, espTracer = false, espHeadDot = true,
         espMaxDistance = 500,
+        fovChanger = false, fovValue = 70,
         lowGraphics = false, noShadows = false, noFog = false, noParticles = false,
         language = "en",
         callbacks = {},
@@ -60,8 +61,11 @@ function Arsenal.Init(ctx)
             aimbot = nil, headExpander = nil, triggerbot = nil,
             noRecoil = nil, rapidFire = nil, fastReload = nil, instaReload = nil,
             autoShoot = nil, speed = nil, airJump = nil, antiAfk = nil, esp = nil,
+            fovChanger = nil,
         },
     }
+
+    local originalFOV = Camera and Camera.FieldOfView or 70
 
     local FeatureNameKeys = {
         silentHeadshot = "feat_silent_headshot",
@@ -78,6 +82,7 @@ function Arsenal.Init(ctx)
         airJump = "feat_infinite_jump",
         antiAfk = "feat_anti_afk",
         esp = "feat_player_esp",
+        fovChanger = "feat_fov_changer",
     }
 
     local function getBasePart(parent, ...)
@@ -224,6 +229,18 @@ function Arsenal.Init(ctx)
             fovCircle.Radius = (State.aimbotMode == "Normal") and (State.aimbotFov / 6) or 25
         else
             fovCircle.Visible = false
+        end
+    end)
+
+    -- ========================================================
+    -- CAMERA FOV CHANGER
+    -- ========================================================
+
+    RunService.RenderStepped:Connect(function()
+        if UNLOADED or not State.fovChanger then return end
+        local cam = workspace.CurrentCamera
+        if cam and cam.FieldOfView ~= State.fovValue then
+            cam.FieldOfView = State.fovValue
         end
     end)
 
@@ -1060,6 +1077,13 @@ function Arsenal.Init(ctx)
                 hum.WalkSpeed = 16
             end
         end
+        if workspace.CurrentCamera then
+            if State.fovChanger then
+                workspace.CurrentCamera.FieldOfView = State.fovValue or 70
+            else
+                workspace.CurrentCamera.FieldOfView = originalFOV
+            end
+        end
         if not State.fastReload and not State.instaReload then
             for value, original in pairs(reloadOriginals) do
                 pcall(function() value.Value = original end)
@@ -1438,7 +1462,43 @@ function Arsenal.Init(ctx)
         Default = State.espHeadDot,
         Callback = function(v) State.espHeadDot = v end,
     }))
+
     VisualsTab:CreateSection("sec_environment")
+
+    VisualsTab:CreateToggle(hookKeybind({
+        NameKey = "feat_fov_changer",
+        Icon = "🎥",
+        FeatureId = "fovChanger",
+        Keybind = State.keybinds.fovChanger,
+        Default = State.fovChanger,
+        Callback = function(v)
+            State.fovChanger = v
+            local cam = workspace.CurrentCamera
+            if not cam then return end
+            if v then
+                originalFOV = cam.FieldOfView
+                cam.FieldOfView = State.fovValue
+            else
+                cam.FieldOfView = originalFOV
+            end
+        end,
+    }))
+
+    VisualsTab:CreateSlider({
+        NameKey = "feat_fov_value",
+        Icon = "📐",
+        FeatureId = "fovValue",
+        Min = 30,
+        Max = 180,
+        Default = State.fovValue,
+        Callback = function(v)
+            State.fovValue = v
+            if State.fovChanger and workspace.CurrentCamera then
+                workspace.CurrentCamera.FieldOfView = v
+            end
+        end,
+    })
+
     VisualsTab:CreateToggle(hookKeybind({
         NameKey = "feat_low_graphics",
         Icon = "📉",
@@ -1704,6 +1764,9 @@ function Arsenal.Init(ctx)
             if silentOriginalCam then
                 Camera.CFrame = silentOriginalCam
                 silentOriginalCam = nil
+            end
+            if workspace.CurrentCamera then
+                workspace.CurrentCamera.FieldOfView = originalFOV
             end
             applyLowGraphics(false)
             applyNoShadows(false)
