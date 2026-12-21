@@ -125,9 +125,7 @@ function UI.tr(key, ...)
     if not idx then return key end
     local arr = parsed[UI.currentLang] or parsed.en
     local val = arr[idx]
-    if not val or val == "" then
-        val = parsed.en[idx] or key
-    end
+    if not val or val == "" then val = parsed.en[idx] or key end
     if select("#", ...) > 0 then
         local ok, res = pcall(string.format, val, ...)
         if ok then return res end
@@ -143,16 +141,20 @@ function UI:getLanguageName(code)
 end
 
 function UI:registerUpdater(fn)
+    self._textUpdaters = self._textUpdaters or {}
     table.insert(self._textUpdaters, fn)
 end
 
 function UI:onLanguageChanged(fn)
+    self._languageCallbacks = self._languageCallbacks or {}
     table.insert(self._languageCallbacks, fn)
 end
 
 function UI:setLanguage(code)
     if not parsed[code] then code = "en" end
     self.currentLang = code
+    self._textUpdaters = self._textUpdaters or {}
+    self._languageCallbacks = self._languageCallbacks or {}
     for _, fn in ipairs(self._textUpdaters) do pcall(fn) end
     for _, fn in ipairs(self._languageCallbacks) do pcall(fn) end
 end
@@ -161,7 +163,6 @@ local function pushNotify(gui, title, content, duration, typeStr)
     if not gui then return end
     duration = duration or 4
     local idx = #activeNotifs
-
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(0, 270, 0, 62)
     frame.Position = UDim2.new(1, 20, 0, 80 + idx * 72)
@@ -205,24 +206,13 @@ local function pushNotify(gui, title, content, duration, typeStr)
     c.ZIndex = 1000
 
     table.insert(activeNotifs, frame)
-
-    TweenService:Create(frame,
-        TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-        { Position = UDim2.new(1, -290, 0, 80 + idx * 72) }
-    ):Play()
-
+    TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = UDim2.new(1, -290, 0, 80 + idx * 72) }):Play()
     task.delay(duration, function()
         for i, n in ipairs(activeNotifs) do
-            if n == frame then
-                table.remove(activeNotifs, i)
-                break
-            end
+            if n == frame then table.remove(activeNotifs, i); break end
         end
         if not frame or not frame.Parent then return end
-        TweenService:Create(frame,
-            TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In),
-            { Position = UDim2.new(1, 20, 0, frame.Position.Y.Offset) }
-        ):Play()
+        TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In), { Position = UDim2.new(1, 20, 0, frame.Position.Y.Offset) }):Play()
         task.wait(0.3)
         if frame and frame.Parent then frame:Destroy() end
     end)
@@ -306,9 +296,7 @@ function UI:CreateWindow(opts)
     Window.subtitleKey = "loading"
 
     self:registerUpdater(function()
-        if Window.subtitleKey then
-            sub.Text = UI.tr(Window.subtitleKey)
-        end
+        if Window.subtitleKey then sub.Text = UI.tr(Window.subtitleKey) end
     end)
 
     local minBtn = Instance.new("TextButton", header)
@@ -351,55 +339,43 @@ function UI:CreateWindow(opts)
     end
 
     function Window:Destroy()
-        for _, conn in ipairs(self.connections) do
-            pcall(function() conn:Disconnect() end)
-        end
+        for _, conn in ipairs(self.connections) do pcall(function() conn:Disconnect() end) end
         self.connections = {}
-        for _, n in ipairs(activeNotifs) do
-            if n and n.Parent then n:Destroy() end
-        end
+        for _, n in ipairs(activeNotifs) do if n and n.Parent then n:Destroy() end end
         activeNotifs = {}
         if gui then gui:Destroy() end
+        UI._gui = nil
     end
 
     header.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             self.drag = { start = input.Position, frameStart = frame.Position }
         end
     end)
 
-    table.insert(self.connections, UserInputService.InputChanged:Connect(function(input)
+    table.insert(Window.connections, UserInputService.InputChanged:Connect(function(input)
         if not self.drag then return end
-        if input.UserInputType == Enum.UserInputType.MouseMovement
-            or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
             local d = input.Position - self.drag.start
-            frame.Position = UDim2.new(
-                self.drag.frameStart.X.Scale, self.drag.frameStart.X.Offset + d.X,
-                self.drag.frameStart.Y.Scale, self.drag.frameStart.Y.Offset + d.Y
-            )
+            frame.Position = UDim2.new(self.drag.frameStart.X.Scale, self.drag.frameStart.X.Offset + d.X, self.drag.frameStart.Y.Scale, self.drag.frameStart.Y.Offset + d.Y)
         end
     end))
 
-    table.insert(self.connections, UserInputService.InputEnded:Connect(function(input)
+    table.insert(Window.connections, UserInputService.InputEnded:Connect(function(input)
         if not self.drag then return end
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             self.drag = nil
         end
     end))
 
-    table.insert(self.connections, UserInputService.InputBegan:Connect(function(input, gp)
+    table.insert(Window.connections, UserInputService.InputBegan:Connect(function(input, gp)
         if gp then return end
-        if input.UserInputType == Enum.UserInputType.Keyboard
-            and input.KeyCode == self.toggleKey then
+        if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == self.toggleKey then
             self:setMinimized(not self.minimized)
         end
     end))
 
-    minBtn.MouseButton1Click:Connect(function()
-        self:setMinimized(not self.minimized)
-    end)
+    minBtn.MouseButton1Click:Connect(function() self:setMinimized(not self.minimized) end)
 
     function Window:CreateTab(nameKey, icon)
         local tab = { nameKey = nameKey, window = self }
@@ -414,9 +390,7 @@ function UI:CreateWindow(opts)
         btn.TextXAlignment = Enum.TextXAlignment.Left
         btn.AutoButtonColor = false
         corner(btn, 8)
-        self:registerUpdater(function()
-            btn.Text = "  " .. (icon or "") .. "   " .. UI.tr(nameKey)
-        end)
+        UI:registerUpdater(function() btn.Text = "  " .. (icon or "") .. "   " .. UI.tr(nameKey) end)
         btn.Text = "  " .. (icon or "") .. "   " .. UI.tr(nameKey)
 
         local container = Instance.new("ScrollingFrame", content)
@@ -468,7 +442,7 @@ function UI:CreateWindow(opts)
             lbl.TextSize = 11
             lbl.TextColor3 = Theme.Primary
             lbl.TextXAlignment = Enum.TextXAlignment.Left
-            self:registerUpdater(function() lbl.Text = UI.tr(titleKey):upper() end)
+            UI:registerUpdater(function() lbl.Text = UI.tr(titleKey):upper() end)
             lbl.Text = UI.tr(titleKey):upper()
             return holder
         end
@@ -482,8 +456,10 @@ function UI:CreateWindow(opts)
             lbl.TextColor3 = (type(cfg) == "table" and cfg.Color) or color or Theme.TextDim
             lbl.TextXAlignment = Enum.TextXAlignment.Left
             if type(cfg) == "table" and cfg.TextKey then
-                self:registerUpdater(function() lbl.Text = UI.tr(cfg.TextKey) end)
+                UI:registerUpdater(function() lbl.Text = UI.tr(cfg.TextKey) end)
                 lbl.Text = UI.tr(cfg.TextKey)
+            elseif type(cfg) == "table" and cfg.Text then
+                lbl.Text = tostring(cfg.Text)
             else
                 lbl.Text = tostring(cfg or "")
             end
@@ -532,7 +508,6 @@ function UI:CreateWindow(opts)
                 tglBtn.Text = state and "ON" or "OFF"
                 tglBtn.BackgroundColor3 = state and Theme.Success or Theme.Surface2
             end
-
             local function updateKeyVisual()
                 keyBtn.Text = boundKey or UI.tr("key_label")
                 keyBtn.BackgroundColor3 = boundKey and Theme.Primary or Theme.Surface2
@@ -554,16 +529,13 @@ function UI:CreateWindow(opts)
                     updateVisuals()
                     if cfg.Callback then pcall(cfg.Callback, state) end
                 end,
-                setKeybind = function(key)
-                    boundKey = key
-                    updateKeyVisual()
-                end,
+                setKeybind = function(key) boundKey = key; updateKeyVisual() end,
                 Sync = updateVisuals,
             }
 
             updateVisuals()
             updateKeyVisual()
-            self:registerUpdater(function()
+            UI:registerUpdater(function()
                 if cfg.NameKey then
                     titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. UI.tr(cfg.NameKey)
                 else
@@ -577,31 +549,22 @@ function UI:CreateWindow(opts)
                 titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. (cfg.Name or "Toggle")
             end
 
-            tglBtn.MouseButton1Click:Connect(function()
-                handle.Toggle()
-            end)
-
+            tglBtn.MouseButton1Click:Connect(function() handle.Toggle() end)
             keyBtn.MouseButton1Click:Connect(function()
-                if cfg.OnKeybindClick then
-                    cfg.OnKeybindClick(cfg.FeatureId, handle)
-                end
+                if cfg.OnKeybindClick then cfg.OnKeybindClick(cfg.FeatureId, handle) end
             end)
 
             if cfg.FeatureId then
                 self.handles[cfg.FeatureId] = handle
-                self.featureSetters[cfg.FeatureId] = function(v)
-                    handle.SetState(v, true)
-                end
+                self.featureSetters[cfg.FeatureId] = function(v) handle.SetState(v, true) end
             end
             return handle
         end
 
         function tab:CreateSlider(cfg)
             cfg = cfg or {}
-            local minV = cfg.Min or 0
-            local maxV = cfg.Max or 100
+            local minV, maxV = cfg.Min or 0, cfg.Max or 100
             local cur = cfg.Default or minV
-
             local holder = Instance.new("Frame", container)
             holder.Size = UDim2.new(1, -10, 0, 46)
             holder.BackgroundColor3 = Theme.Surface
@@ -653,8 +616,7 @@ function UI:CreateWindow(opts)
 
             local dragging = false
             local function update(x)
-                local p = barBg.AbsolutePosition
-                local s = barBg.AbsoluteSize
+                local p, s = barBg.AbsolutePosition, barBg.AbsoluteSize
                 if s.X <= 0 then return end
                 local raw = (x - p.X) / s.X
                 if raw < 0 then raw = 0 end
@@ -668,14 +630,11 @@ function UI:CreateWindow(opts)
                 dragging = true
                 update(UserInputService:GetMouseLocation().X)
             end)
-
             table.insert(self.connections, UserInputService.InputEnded:Connect(function(i)
-                if i.UserInputType == Enum.UserInputType.MouseButton1
-                    or i.UserInputType == Enum.UserInputType.Touch then
+                if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
                     dragging = false
                 end
             end))
-
             table.insert(self.connections, RunService.RenderStepped:Connect(function()
                 if dragging then update(UserInputService:GetMouseLocation().X) end
             end))
@@ -689,7 +648,7 @@ function UI:CreateWindow(opts)
                 Sync = function() setVisual(cur) end,
             }
 
-            self:registerUpdater(function()
+            UI:registerUpdater(function()
                 if cfg.NameKey then
                     titleLbl.Text = ((cfg.Icon and (cfg.Icon .. "  ")) or "") .. UI.tr(cfg.NameKey)
                 else
@@ -704,9 +663,7 @@ function UI:CreateWindow(opts)
 
             if cfg.FeatureId then
                 self.handles[cfg.FeatureId] = handle
-                self.featureSetters[cfg.FeatureId] = function(v)
-                    handle.SetValue(v, true)
-                end
+                self.featureSetters[cfg.FeatureId] = function(v) handle.SetValue(v, true) end
             end
             return handle
         end
@@ -738,7 +695,7 @@ function UI:CreateWindow(opts)
             end
 
             refreshText()
-            self:registerUpdater(refreshText)
+            UI:registerUpdater(refreshText)
 
             btn.MouseEnter:Connect(function()
                 holder.BackgroundColor3 = cfg.Danger and Color3.fromRGB(80, 30, 30) or Theme.Primary
@@ -748,6 +705,7 @@ function UI:CreateWindow(opts)
             end)
             btn.MouseButton1Click:Connect(function()
                 if cfg.Callback then pcall(cfg.Callback) end
+                refreshText()
             end)
             return btn
         end
