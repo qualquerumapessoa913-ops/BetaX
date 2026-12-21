@@ -80,10 +80,6 @@ function Arsenal.Init(ctx)
         esp = "feat_player_esp",
     }
 
-    local function regCallback(id, fn)
-        State.callbacks[id] = fn
-    end
-
     local function getBasePart(parent, ...)
         if not parent then return nil end
         for _, name in ipairs({ ... }) do
@@ -146,29 +142,27 @@ function Arsenal.Init(ctx)
                 if handle then handle.setKeybind(State.keybinds[featKey]) end
             end
             if input.KeyCode == Enum.KeyCode.Escape then
-                restore(); return
+                restore()
+                return
             end
             local newKey = input.KeyCode.Name
             if newKey == "K" then
                 Window:Notify(tr("notify_keybind_blocked"), tr("notify_k_reserved"), 4, "error")
-                restore(); return
+                restore()
+                return
             end
             for otherId, otherKey in pairs(State.keybinds) do
                 if otherKey == newKey and otherId ~= featKey then
                     local lbl = tr(FeatureNameKeys[otherId] or otherId)
                     Window:Notify(tr("notify_keybind_in_use"), string.format(tr("msg_key_in_use"), newKey, lbl), 4, "error")
-                    restore(); return
+                    restore()
+                    return
                 end
             end
             State.keybinds[featKey] = newKey
             Keybind.recordingFor = nil
             Keybind.handle = nil
             if handle then handle.setKeybind(newKey) end
-            return
-        end
-
-        if input.KeyCode == Enum.KeyCode.K then
-            Window:setMinimized(not Window.minimized)
             return
         end
 
@@ -204,8 +198,12 @@ function Arsenal.Init(ctx)
         local ok, c = pcall(function()
             local d = Drawing.new("Circle")
             d.Color = Color3.fromRGB(255, 30, 40)
-            d.Thickness = 1.5; d.Filled = false; d.NumSides = 100
-            d.Transparency = 1; d.Radius = 25; d.Visible = false
+            d.Thickness = 1.5
+            d.Filled = false
+            d.NumSides = 100
+            d.Transparency = 1
+            d.Radius = 25
+            d.Visible = false
             return d
         end)
         if ok then fovCircle = c end
@@ -216,9 +214,11 @@ function Arsenal.Init(ctx)
         local mouse = UserInputService:GetMouseLocation()
         fovCircle.Position = Vector2.new(mouse.X, mouse.Y)
         if State.silentHeadshot then
-            fovCircle.Visible = true; fovCircle.Radius = State.silentFov / 6
+            fovCircle.Visible = true
+            fovCircle.Radius = State.silentFov / 6
         elseif State.autoShoot then
-            fovCircle.Visible = true; fovCircle.Radius = State.autoShootFov / 6
+            fovCircle.Visible = true
+            fovCircle.Radius = State.autoShootFov / 6
         elseif State.aimbot then
             fovCircle.Visible = true
             fovCircle.Radius = (State.aimbotMode == "Normal") and (State.aimbotFov / 6) or 25
@@ -245,7 +245,8 @@ function Arsenal.Init(ctx)
                         local d = (Vector2.new(sp.X, sp.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
                         if d and d < best then
                             if (not State.wallCheck) or hasLineOfSight(Camera.CFrame.Position, head) then
-                                best = d; closest = head
+                                best = d
+                                closest = head
                             end
                         end
                     end
@@ -275,7 +276,8 @@ function Arsenal.Init(ctx)
                         local d = (Vector2.new(sp.X, sp.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
                         if d and d < minDist then
                             if (not State.wallCheck) or hasLineOfSight(Camera.CFrame.Position, head) then
-                                minDist = d; closest = p
+                                minDist = d
+                                closest = p
                             end
                         end
                     end
@@ -313,7 +315,8 @@ function Arsenal.Init(ctx)
         if input.UserInputType ~= Enum.UserInputType.MouseButton1
             and input.UserInputType ~= Enum.UserInputType.Touch then return end
         if silentHolding then
-            silentHolding = false; silentTarget = nil
+            silentHolding = false
+            silentTarget = nil
             if silentOriginalCam then
                 Camera.CFrame = silentOriginalCam
                 silentOriginalCam = nil
@@ -322,7 +325,9 @@ function Arsenal.Init(ctx)
     end)
 
     LocalPlayer.CharacterAdded:Connect(function()
-        silentHolding = false; silentTarget = nil; silentOriginalCam = nil
+        silentHolding = false
+        silentTarget = nil
+        silentOriginalCam = nil
     end)
 
     -- ========================================================
@@ -347,7 +352,8 @@ function Arsenal.Init(ctx)
                         local d = (Vector2.new(sp.X, sp.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
                         if d and d <= 15 then
                             if (not State.wallCheck) or hasLineOfSight(Camera.CFrame.Position, head) then
-                                hit = true; break
+                                hit = true
+                                break
                             end
                         end
                     end
@@ -381,7 +387,8 @@ function Arsenal.Init(ctx)
                         local d = (Vector2.new(sp.X, sp.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
                         if d and d < State.autoShootFov then
                             if (not State.wallCheck) or hasLineOfSight(Camera.CFrame.Position, head) then
-                                targetInFov = true; break
+                                targetInFov = true
+                                break
                             end
                         end
                     end
@@ -438,7 +445,9 @@ function Arsenal.Init(ctx)
             if base then
                 pcall(function()
                     head.Size = Vector3.new(base.X * size, base.Y * math.min(size, 4), base.Z * size)
-                    head.Transparency = 0.7; head.CanCollide = false; head.Massless = true
+                    head.Transparency = 0.7
+                    head.CanCollide = false
+                    head.Massless = true
                 end)
             end
         end
@@ -450,7 +459,9 @@ function Arsenal.Init(ctx)
                 local hbMult = math.min(size * 1.5, 12)
                 pcall(function()
                     headHB.Size = Vector3.new(base.X * hbMult, base.Y * hbMult, base.Z * hbMult)
-                    headHB.Transparency = 1; headHB.CanCollide = false; headHB.Massless = true
+                    headHB.Transparency = 1
+                    headHB.CanCollide = false
+                    headHB.Massless = true
                 end)
             end
         end
@@ -462,7 +473,9 @@ function Arsenal.Init(ctx)
                 local tMult = math.min(size * 0.7, 3)
                 pcall(function()
                     torso.Size = Vector3.new(base.X * tMult, base.Y * tMult, base.Z * tMult)
-                    torso.Transparency = 0.7; torso.CanCollide = false; torso.Massless = true
+                    torso.Transparency = 0.7
+                    torso.CanCollide = false
+                    torso.Massless = true
                 end)
             end
         end
@@ -500,7 +513,10 @@ function Arsenal.Init(ctx)
                 local hrp = p.Character:FindFirstChild("HumanoidRootPart")
                 if hrp and hrp:IsA("BasePart") then
                     local d = (hrp.Position - myHRP.Position).Magnitude
-                    if d and d < closestDist then closestDist = d; closest = p end
+                    if d and d < closestDist then
+                        closestDist = d
+                        closest = p
+                    end
                 end
             end
         end
@@ -510,7 +526,9 @@ function Arsenal.Init(ctx)
     RunService.RenderStepped:Connect(function()
         if UNLOADED or not backstabLock.active then return end
         if tick() >= backstabLock.endTime then
-            backstabLock.active = false; backstabLock.target = nil; return
+            backstabLock.active = false
+            backstabLock.target = nil
+            return
         end
         local target = backstabLock.target
         if target and target.Character then
@@ -531,7 +549,9 @@ function Arsenal.Init(ctx)
         if not tHRP or not mHRP then return end
         if not tHRP:IsA("BasePart") or not mHRP:IsA("BasePart") then return end
         mHRP.CFrame = tHRP.CFrame * CFrame.new(0, 0, 2)
-        backstabLock.active = true; backstabLock.target = target; backstabLock.endTime = tick() + 0.5
+        backstabLock.active = true
+        backstabLock.target = target
+        backstabLock.endTime = tick() + 0.5
         Camera.CFrame = CFrame.new(mHRP.Position, tHRP.Position)
         task.wait(0.08)
         Camera.CFrame = CFrame.new(mHRP.Position, tHRP.Position)
@@ -569,13 +589,19 @@ function Arsenal.Init(ctx)
                         pcall(function()
                             for _, name in ipairs({ "FireRate", "BFireRate", "RateOfFire" }) do
                                 local f = tool:FindFirstChild(name)
-                                if f and (f:IsA("NumberValue") or f:IsA("IntValue")) then f.Value = 0.03
-                                elseif typeof(tool[name]) == "number" then tool[name] = 0.03 end
+                                if f and (f:IsA("NumberValue") or f:IsA("IntValue")) then
+                                    f.Value = 0.03
+                                elseif typeof(tool[name]) == "number" then
+                                    tool[name] = 0.03
+                                end
                             end
                             for _, name in ipairs({ "Cooldown", "EquipTime", "EquipCooldown", "SwapCooldown", "NextFire" }) do
                                 local f = tool:FindFirstChild(name)
-                                if f and (f:IsA("NumberValue") or f:IsA("IntValue")) then f.Value = 0
-                                elseif typeof(tool[name]) == "number" then tool[name] = 0 end
+                                if f and (f:IsA("NumberValue") or f:IsA("IntValue")) then
+                                    f.Value = 0
+                                elseif typeof(tool[name]) == "number" then
+                                    tool[name] = 0
+                                end
                             end
                         end)
                     end
@@ -584,7 +610,9 @@ function Arsenal.Init(ctx)
                             for _, d in ipairs(tool:GetDescendants()) do
                                 if d:IsA("NumberValue") or d:IsA("IntValue") then
                                     local n = d.Name:lower()
-                                    if n:find("recoil") or n:find("kick") or n:find("spread") then d.Value = 0 end
+                                    if n:find("recoil") or n:find("kick") or n:find("spread") then
+                                        d.Value = 0
+                                    end
                                 end
                             end
                         end)
@@ -594,7 +622,9 @@ function Arsenal.Init(ctx)
                             for _, d in ipairs(tool:GetDescendants()) do
                                 if d:IsA("NumberValue") or d:IsA("IntValue") then
                                     if d.Name:lower():find("reload") then
-                                        if not reloadOriginals[d] then reloadOriginals[d] = d.Value end
+                                        if not reloadOriginals[d] then
+                                            reloadOriginals[d] = d.Value
+                                        end
                                         d.Value = reloadOriginals[d] * 0.3
                                     end
                                 end
@@ -605,7 +635,9 @@ function Arsenal.Init(ctx)
                         pcall(function()
                             for _, d in ipairs(tool:GetDescendants()) do
                                 if d:IsA("NumberValue") or d:IsA("IntValue") then
-                                    if d.Name:lower():find("reload") then d.Value = 0 end
+                                    if d.Name:lower():find("reload") then
+                                        d.Value = 0
+                                    end
                                 end
                             end
                         end)
@@ -624,13 +656,18 @@ function Arsenal.Init(ctx)
                         for _, d in ipairs(ReplicatedStorage.Weapons:GetDescendants()) do
                             if d:IsA("NumberValue") or d:IsA("IntValue") then
                                 local n = d.Name:lower()
-                                if State.rapidFire and (n == "firerate" or n == "bfirerate" or n == "rateoffire") then d.Value = 0.03
-                                elseif State.rapidFire and (n:find("cooldown") or n:find("equip") or n:find("swap")) then d.Value = 0
-                                elseif State.noRecoil and (n == "recoilcontrol" or n:find("recoil")) then d.Value = 0
+                                if State.rapidFire and (n == "firerate" or n == "bfirerate" or n == "rateoffire") then
+                                    d.Value = 0.03
+                                elseif State.rapidFire and (n:find("cooldown") or n:find("equip") or n:find("swap")) then
+                                    d.Value = 0
+                                elseif State.noRecoil and (n == "recoilcontrol" or n:find("recoil")) then
+                                    d.Value = 0
                                 elseif State.fastReload and not State.instaReload and n:find("reload") then
                                     if not reloadOriginals[d] then reloadOriginals[d] = d.Value end
                                     d.Value = reloadOriginals[d] * 0.3
-                                elseif State.instaReload and n:find("reload") then d.Value = 0 end
+                                elseif State.instaReload and n:find("reload") then
+                                    d.Value = 0
+                                end
                             end
                         end
                     end
@@ -649,7 +686,9 @@ function Arsenal.Init(ctx)
         local char = LocalPlayer.Character
         if char then
             local hum = char:FindFirstChildOfClass("Humanoid")
-            if hum and hum.WalkSpeed ~= State.speedValue then hum.WalkSpeed = State.speedValue end
+            if hum and hum.WalkSpeed ~= State.speedValue then
+                hum.WalkSpeed = State.speedValue
+            end
         end
     end)
 
@@ -804,15 +843,21 @@ function Arsenal.Init(ctx)
                 local h = math.abs(footSp.Y - headSp.Y)
                 local maxHP = hum.MaxHealth
                 local hr = 1
-                if maxHP and maxHP > 0 then hr = math.max(0, math.min(1, hum.Health / maxHP)) end
+                if maxHP and maxHP > 0 then
+                    hr = math.max(0, math.min(1, hum.Health / maxHP))
+                end
                 local bx = headSp.X + (h * 0.6) / 2 + 5
                 local by = headSp.Y + h
                 local fy = by - (h * hr)
                 d.health.From = Vector2.new(bx, fy)
                 d.health.To = Vector2.new(bx, by)
-                if hr > 0.6 then d.health.Color = Color3.fromRGB(0, 255, 0)
-                elseif hr > 0.3 then d.health.Color = Color3.fromRGB(255, 200, 0)
-                else d.health.Color = Color3.fromRGB(255, 40, 40) end
+                if hr > 0.6 then
+                    d.health.Color = Color3.fromRGB(0, 255, 0)
+                elseif hr > 0.3 then
+                    d.health.Color = Color3.fromRGB(255, 200, 0)
+                else
+                    d.health.Color = Color3.fromRGB(255, 40, 40)
+                end
                 d.health.Visible = true
             else
                 d.health.Visible = false
@@ -857,9 +902,12 @@ function Arsenal.Init(ctx)
     -- ========================================================
 
     local optBackup = {
-        fogEnd = Lighting.FogEnd, fogStart = Lighting.FogStart,
-        globalShadows = Lighting.GlobalShadows, qualityLevel = nil,
-        atmosphereData = {}, particles = {},
+        fogEnd = Lighting.FogEnd,
+        fogStart = Lighting.FogStart,
+        globalShadows = Lighting.GlobalShadows,
+        qualityLevel = nil,
+        atmosphereData = {},
+        particles = {},
     }
     for _, c in ipairs(Lighting:GetChildren()) do
         if c:IsA("Atmosphere") then
@@ -869,8 +917,11 @@ function Arsenal.Init(ctx)
     pcall(function() optBackup.qualityLevel = settings().Rendering.QualityLevel end)
 
     local function applyLowGraphics(v)
-        if v then pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
-        elseif optBackup.qualityLevel then pcall(function() settings().Rendering.QualityLevel = optBackup.qualityLevel end) end
+        if v then
+            pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
+        elseif optBackup.qualityLevel then
+            pcall(function() settings().Rendering.QualityLevel = optBackup.qualityLevel end)
+        end
     end
 
     local function applyNoShadows(v)
@@ -884,16 +935,24 @@ function Arsenal.Init(ctx)
 
     local function applyNoFog(v)
         if v then
-            Lighting.FogEnd = 100000; Lighting.FogStart = 0
+            Lighting.FogEnd = 100000
+            Lighting.FogStart = 0
             for _, c in ipairs(Lighting:GetChildren()) do
-                if c:IsA("Atmosphere") then c.Density = 0; c.Haze = 0; c.Glare = 0 end
+                if c:IsA("Atmosphere") then
+                    c.Density = 0
+                    c.Haze = 0
+                    c.Glare = 0
+                end
             end
         else
-            Lighting.FogEnd = optBackup.fogEnd; Lighting.FogStart = optBackup.fogStart
+            Lighting.FogEnd = optBackup.fogEnd
+            Lighting.FogStart = optBackup.fogStart
             for _, data in ipairs(optBackup.atmosphereData) do
                 if data.obj and data.obj.Parent then
                     pcall(function()
-                        data.obj.Density = data.D; data.obj.Haze = data.H; data.obj.Glare = data.G
+                        data.obj.Density = data.D
+                        data.obj.Haze = data.H
+                        data.obj.Glare = data.G
                     end)
                 end
             end
@@ -910,7 +969,9 @@ function Arsenal.Init(ctx)
             end
         else
             for obj, orig in pairs(optBackup.particles) do
-                if obj and obj.Parent then pcall(function() obj.Enabled = orig end) end
+                if obj and obj.Parent then
+                    pcall(function() obj.Enabled = orig end)
+                end
             end
             optBackup.particles = {}
         end
@@ -971,6 +1032,44 @@ function Arsenal.Init(ctx)
         for id, h in pairs(Window.handles) do
             if h.setKeybind then pcall(h.setKeybind, State.keybinds[id]) end
         end
+        if State.headExpander then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if isEnemy(p) and p.Character then
+                    expandPlayer(p, State.headExpanderSize)
+                end
+            end
+        else
+            restoreAll()
+        end
+        if State.esp then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and not ESP.data[p] then
+                    createESP(p)
+                end
+            end
+        else
+            clearAllESP()
+        end
+        if State.airJump then startAirJump() else stopAirJump() end
+        local char = LocalPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            if State.speed then
+                hum.WalkSpeed = State.speedValue
+            else
+                hum.WalkSpeed = 16
+            end
+        end
+        if not State.fastReload and not State.instaReload then
+            for value, original in pairs(reloadOriginals) do
+                pcall(function() value.Value = original end)
+            end
+            reloadOriginals = {}
+        end
+        applyLowGraphics(State.lowGraphics)
+        applyNoShadows(State.noShadows)
+        applyNoFog(State.noFog)
+        applyNoParticles(State.noParticles)
         for id, cb in pairs(State.callbacks) do
             if id ~= "doBackstabAction" then pcall(cb, State[id]) end
         end
@@ -1059,21 +1158,29 @@ function Arsenal.Init(ctx)
     CombatTab:CreateSection("sec_aim")
 
     CombatTab:CreateToggle(hookKeybind({
-        NameKey = "feat_silent_headshot", Icon = "🎯",
-        FeatureId = "silentHeadshot", Keybind = State.keybinds.silentHeadshot,
+        NameKey = "feat_silent_headshot",
+        Icon = "🎯",
+        FeatureId = "silentHeadshot",
+        Keybind = State.keybinds.silentHeadshot,
         Default = State.silentHeadshot,
         Callback = function(v) State.silentHeadshot = v end,
     }))
 
     CombatTab:CreateSlider({
-        NameKey = "feat_silent_fov", Icon = "📐",
-        FeatureId = "silentFov", Min = 30, Max = 300, Default = State.silentFov,
+        NameKey = "feat_silent_fov",
+        Icon = "📐",
+        FeatureId = "silentFov",
+        Min = 30,
+        Max = 300,
+        Default = State.silentFov,
         Callback = function(v) State.silentFov = v end,
     })
 
     CombatTab:CreateToggle(hookKeybind({
-        NameKey = "feat_aimbot", Icon = "🤖",
-        FeatureId = "aimbot", Keybind = State.keybinds.aimbot,
+        NameKey = "feat_aimbot",
+        Icon = "🤖",
+        FeatureId = "aimbot",
+        Keybind = State.keybinds.aimbot,
         Default = State.aimbot,
         Callback = function(v) State.aimbot = v end,
     }))
@@ -1091,49 +1198,69 @@ function Arsenal.Init(ctx)
     })
 
     CombatTab:CreateSlider({
-        NameKey = "feat_aimbot_fov", Icon = "📐",
-        FeatureId = "aimbotFov", Min = 30, Max = 300, Default = State.aimbotFov,
+        NameKey = "feat_aimbot_fov",
+        Icon = "📐",
+        FeatureId = "aimbotFov",
+        Min = 30,
+        Max = 300,
+        Default = State.aimbotFov,
         Callback = function(v) State.aimbotFov = v end,
     })
 
     CombatTab:CreateToggle(hookKeybind({
-        NameKey = "feat_wall_check", Icon = "🧱",
-        FeatureId = "wallCheck", Default = State.wallCheck,
+        NameKey = "feat_wall_check",
+        Icon = "🧱",
+        FeatureId = "wallCheck",
+        Default = State.wallCheck,
         Callback = function(v) State.wallCheck = v end,
     }))
 
     CombatTab:CreateSection("sec_hitbox")
     CombatTab:CreateToggle(hookKeybind({
-        NameKey = "feat_head_expander", Icon = "🔴",
-        FeatureId = "headExpander", Default = State.headExpander,
+        NameKey = "feat_head_expander",
+        Icon = "🔴",
+        FeatureId = "headExpander",
+        Default = State.headExpander,
         Callback = function(v)
             State.headExpander = v
             if not v then restoreAll() end
         end,
     }))
     CombatTab:CreateSlider({
-        NameKey = "feat_head_size", Icon = "📏",
-        FeatureId = "headExpanderSize", Min = 1, Max = 8, Default = State.headExpanderSize,
+        NameKey = "feat_head_size",
+        Icon = "📏",
+        FeatureId = "headExpanderSize",
+        Min = 1,
+        Max = 8,
+        Default = State.headExpanderSize,
         Callback = function(v) State.headExpanderSize = v end,
     })
 
     CombatTab:CreateSection("sec_triggerbot")
     CombatTab:CreateToggle(hookKeybind({
-        NameKey = "feat_triggerbot", Icon = "⚡",
-        FeatureId = "triggerbot", Keybind = State.keybinds.triggerbot,
+        NameKey = "feat_triggerbot",
+        Icon = "⚡",
+        FeatureId = "triggerbot",
+        Keybind = State.keybinds.triggerbot,
         Default = State.triggerbot,
         Callback = function(v) State.triggerbot = v end,
     }))
     CombatTab:CreateSlider({
-        NameKey = "feat_trigger_delay", Icon = "⏱️",
-        FeatureId = "triggerDelay", Min = 0, Max = 300, Default = State.triggerDelay,
+        NameKey = "feat_trigger_delay",
+        Icon = "⏱️",
+        FeatureId = "triggerDelay",
+        Min = 0,
+        Max = 300,
+        Default = State.triggerDelay,
         Callback = function(v) State.triggerDelay = v end,
     })
 
     CombatTab:CreateSection("sec_melee")
     CombatTab:CreateToggle(hookKeybind({
-        NameKey = "feat_backstab", Icon = "🗡️",
-        FeatureId = "backstab", Keybind = State.keybinds.backstab,
+        NameKey = "feat_backstab",
+        Icon = "🗡️",
+        FeatureId = "backstab",
+        Keybind = State.keybinds.backstab,
         Default = State.backstab,
         Callback = function(v) State.backstab = v end,
     }))
@@ -1141,19 +1268,25 @@ function Arsenal.Init(ctx)
     local WeaponTab = Window:CreateTab("tab_weapon", "🔫")
     WeaponTab:CreateSection("sec_recoil")
     WeaponTab:CreateToggle(hookKeybind({
-        NameKey = "feat_no_recoil", Icon = "🎯",
-        FeatureId = "noRecoil", Default = State.noRecoil,
+        NameKey = "feat_no_recoil",
+        Icon = "🎯",
+        FeatureId = "noRecoil",
+        Default = State.noRecoil,
         Callback = function(v) State.noRecoil = v end,
     }))
     WeaponTab:CreateSection("sec_firerate")
     WeaponTab:CreateToggle(hookKeybind({
-        NameKey = "feat_rapid_fire", Icon = "⚡",
-        FeatureId = "rapidFire", Default = State.rapidFire,
+        NameKey = "feat_rapid_fire",
+        Icon = "⚡",
+        FeatureId = "rapidFire",
+        Default = State.rapidFire,
         Callback = function(v) State.rapidFire = v end,
     }))
     WeaponTab:CreateToggle(hookKeybind({
-        NameKey = "feat_fast_reload", Icon = "🔄",
-        FeatureId = "fastReload", Default = State.fastReload,
+        NameKey = "feat_fast_reload",
+        Icon = "🔄",
+        FeatureId = "fastReload",
+        Default = State.fastReload,
         Callback = function(v)
             State.fastReload = v
             if not v then
@@ -1165,27 +1298,37 @@ function Arsenal.Init(ctx)
         end,
     }))
     WeaponTab:CreateToggle(hookKeybind({
-        NameKey = "feat_insta_reload", Icon = "💨",
-        FeatureId = "instaReload", Default = State.instaReload,
+        NameKey = "feat_insta_reload",
+        Icon = "💨",
+        FeatureId = "instaReload",
+        Default = State.instaReload,
         Callback = function(v) State.instaReload = v end,
     }))
     WeaponTab:CreateSection("sec_auto")
     WeaponTab:CreateToggle(hookKeybind({
-        NameKey = "feat_auto_shoot", Icon = "🔥",
-        FeatureId = "autoShoot", Default = State.autoShoot,
+        NameKey = "feat_auto_shoot",
+        Icon = "🔥",
+        FeatureId = "autoShoot",
+        Default = State.autoShoot,
         Callback = function(v) State.autoShoot = v end,
     }))
     WeaponTab:CreateSlider({
-        NameKey = "feat_auto_shoot_fov", Icon = "📐",
-        FeatureId = "autoShootFov", Min = 30, Max = 300, Default = State.autoShootFov,
+        NameKey = "feat_auto_shoot_fov",
+        Icon = "📐",
+        FeatureId = "autoShootFov",
+        Min = 30,
+        Max = 300,
+        Default = State.autoShootFov,
         Callback = function(v) State.autoShootFov = v end,
     })
 
     local MoveTab = Window:CreateTab("tab_movement", "🏃")
     MoveTab:CreateSection("sec_speed")
     MoveTab:CreateToggle(hookKeybind({
-        NameKey = "feat_speed", Icon = "⚡",
-        FeatureId = "speed", Default = State.speed,
+        NameKey = "feat_speed",
+        Icon = "⚡",
+        FeatureId = "speed",
+        Default = State.speed,
         Callback = function(v)
             State.speed = v
             if not v then
@@ -1196,14 +1339,20 @@ function Arsenal.Init(ctx)
         end,
     }))
     MoveTab:CreateSlider({
-        NameKey = "feat_speed_value", Icon = "📏",
-        FeatureId = "speedValue", Min = 16, Max = 300, Default = State.speedValue,
+        NameKey = "feat_speed_value",
+        Icon = "📏",
+        FeatureId = "speedValue",
+        Min = 16,
+        Max = 300,
+        Default = State.speedValue,
         Callback = function(v) State.speedValue = v end,
     })
     MoveTab:CreateSection("sec_jump")
     MoveTab:CreateToggle(hookKeybind({
-        NameKey = "feat_infinite_jump", Icon = "🦘",
-        FeatureId = "airJump", Keybind = State.keybinds.airJump,
+        NameKey = "feat_infinite_jump",
+        Icon = "🦘",
+        FeatureId = "airJump",
+        Keybind = State.keybinds.airJump,
         Default = State.airJump,
         Callback = function(v)
             State.airJump = v
@@ -1212,16 +1361,20 @@ function Arsenal.Init(ctx)
     }))
     MoveTab:CreateSection("sec_anti_afk")
     MoveTab:CreateToggle(hookKeybind({
-        NameKey = "feat_anti_afk", Icon = "🛡️",
-        FeatureId = "antiAfk", Default = State.antiAfk,
+        NameKey = "feat_anti_afk",
+        Icon = "🛡️",
+        FeatureId = "antiAfk",
+        Default = State.antiAfk,
         Callback = function(v) State.antiAfk = v end,
     }))
 
     local VisualsTab = Window:CreateTab("tab_visuals", "👁️")
     VisualsTab:CreateSection("sec_esp")
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_player_esp", Icon = "👤",
-        FeatureId = "esp", Default = State.esp,
+        NameKey = "feat_player_esp",
+        Icon = "👤",
+        FeatureId = "esp",
+        Default = State.esp,
         Callback = function(v)
             State.esp = v
             if v then
@@ -1234,51 +1387,97 @@ function Arsenal.Init(ctx)
         end,
     }))
     VisualsTab:CreateSlider({
-        NameKey = "feat_max_distance", Icon = "📐",
-        FeatureId = "espMaxDistance", Min = 100, Max = 10000, Default = State.espMaxDistance,
+        NameKey = "feat_max_distance",
+        Icon = "📐",
+        FeatureId = "espMaxDistance",
+        Min = 100,
+        Max = 10000,
+        Default = State.espMaxDistance,
         Callback = function(v) State.espMaxDistance = v end,
     })
     VisualsTab:CreateSection("sec_esp_modules")
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_esp_box", Icon = "🔲", FeatureId = "espBox", Default = State.espBox,
+        NameKey = "feat_esp_box",
+        Icon = "🔲",
+        FeatureId = "espBox",
+        Default = State.espBox,
         Callback = function(v) State.espBox = v end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_esp_name", Icon = "🏷️", FeatureId = "espName", Default = State.espName,
+        NameKey = "feat_esp_name",
+        Icon = "🏷️",
+        FeatureId = "espName",
+        Default = State.espName,
         Callback = function(v) State.espName = v end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_esp_distance", Icon = "📏", FeatureId = "espDistance", Default = State.espDistance,
+        NameKey = "feat_esp_distance",
+        Icon = "📏",
+        FeatureId = "espDistance",
+        Default = State.espDistance,
         Callback = function(v) State.espDistance = v end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_esp_health", Icon = "❤️", FeatureId = "espHealth", Default = State.espHealth,
+        NameKey = "feat_esp_health",
+        Icon = "❤️",
+        FeatureId = "espHealth",
+        Default = State.espHealth,
         Callback = function(v) State.espHealth = v end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_esp_tracer", Icon = "📈", FeatureId = "espTracer", Default = State.espTracer,
+        NameKey = "feat_esp_tracer",
+        Icon = "📈",
+        FeatureId = "espTracer",
+        Default = State.espTracer,
         Callback = function(v) State.espTracer = v end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_esp_headdot", Icon = "⚪", FeatureId = "espHeadDot", Default = State.espHeadDot,
+        NameKey = "feat_esp_headdot",
+        Icon = "⚪",
+        FeatureId = "espHeadDot",
+        Default = State.espHeadDot,
         Callback = function(v) State.espHeadDot = v end,
     }))
     VisualsTab:CreateSection("sec_environment")
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_low_graphics", Icon = "📉", FeatureId = "lowGraphics", Default = State.lowGraphics,
-        Callback = function(v) State.lowGraphics = v; applyLowGraphics(v) end,
+        NameKey = "feat_low_graphics",
+        Icon = "📉",
+        FeatureId = "lowGraphics",
+        Default = State.lowGraphics,
+        Callback = function(v)
+            State.lowGraphics = v
+            applyLowGraphics(v)
+        end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_no_shadows", Icon = "🌑", FeatureId = "noShadows", Default = State.noShadows,
-        Callback = function(v) State.noShadows = v; applyNoShadows(v) end,
+        NameKey = "feat_no_shadows",
+        Icon = "🌑",
+        FeatureId = "noShadows",
+        Default = State.noShadows,
+        Callback = function(v)
+            State.noShadows = v
+            applyNoShadows(v)
+        end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_no_fog", Icon = "🌫️", FeatureId = "noFog", Default = State.noFog,
-        Callback = function(v) State.noFog = v; applyNoFog(v) end,
+        NameKey = "feat_no_fog",
+        Icon = "🌫️",
+        FeatureId = "noFog",
+        Default = State.noFog,
+        Callback = function(v)
+            State.noFog = v
+            applyNoFog(v)
+        end,
     }))
     VisualsTab:CreateToggle(hookKeybind({
-        NameKey = "feat_no_particles", Icon = "✨", FeatureId = "noParticles", Default = State.noParticles,
-        Callback = function(v) State.noParticles = v; applyNoParticles(v) end,
+        NameKey = "feat_no_particles",
+        Icon = "✨",
+        FeatureId = "noParticles",
+        Default = State.noParticles,
+        Callback = function(v)
+            State.noParticles = v
+            applyNoParticles(v)
+        end,
     }))
 
     -- ========================================================
@@ -1294,7 +1493,12 @@ function Arsenal.Init(ctx)
             Callback = function()
                 State.language = lang.code
                 UI:setLanguage(lang.code)
-                Window:Notify(tr("tab_language"), string.format(tr("notify_lang_changed"), UI:getLanguageName(lang.code)), 3, "info")
+                Window:Notify(
+                    tr("tab_language"),
+                    string.format(tr("notify_lang_changed"), UI:getLanguageName(lang.code)),
+                    3,
+                    "info"
+                )
             end,
         })
     end
@@ -1484,7 +1688,23 @@ function Arsenal.Init(ctx)
             restoreAll()
             clearAllESP()
             stopAirJump()
-            if fovCircle and fovCircle.Remove then pcall(function() fovCircle:Remove() end) end
+            for value, original in pairs(reloadOriginals) do
+                pcall(function() value.Value = original end)
+            end
+            reloadOriginals = {}
+            if fovCircle and fovCircle.Remove then
+                pcall(function() fovCircle:Remove() end)
+            end
+            local char = LocalPlayer.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                hum.WalkSpeed = 16
+                hum.JumpPower = 50
+            end
+            if silentOriginalCam then
+                Camera.CFrame = silentOriginalCam
+                silentOriginalCam = nil
+            end
             applyLowGraphics(false)
             applyNoShadows(false)
             applyNoFog(false)
@@ -1508,7 +1728,7 @@ function Arsenal.Init(ctx)
         NameKey = "btn_copy_discord",
         Callback = function()
             if setclipboard then
-                pcall(function() setclipboard("https://discord.gg/ScZfU2mAGm") end)
+                pcall(function() setclipboard("https://discord.gg/j3TkJh6uYp") end)
                 Window:Notify(tr("btn_copy_discord"), tr("notify_copied"), 3, "success")
             end
         end,

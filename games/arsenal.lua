@@ -1728,7 +1728,7 @@ function Arsenal.Init(ctx)
         NameKey = "btn_copy_discord",
         Callback = function()
             if setclipboard then
-                pcall(function() setclipboard("https://discord.gg/ScZfU2mAGm") end)
+                pcall(function() setclipboard("https://discord.gg/j3TkJh6uYp") end)
                 Window:Notify(tr("btn_copy_discord"), tr("notify_copied"), 3, "success")
             end
         end,
